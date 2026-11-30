@@ -162,3 +162,19 @@ tfoot td{font-weight:800;border-bottom:0}
 @media(max-width:860px){.side{position:static;max-height:none}.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.fold{flex:0 0 auto}.files,.fh .chev,.base{display:none}.fh{border:1.5px solid var(--line)}.fh.cur{background:var(--green);border-color:var(--edge)}.stage{height:380px}.stepcard{min-height:0}}
 @media(prefers-reduced-motion:reduce){.fh .chev{transition:none}}
 [hidden]{display:none!important}
+/* mapa real */
+#lmap{position:absolute;inset:0;z-index:0;background:var(--panel2)}
+.metrics,.play,.legend{z-index:500}
+.play{bottom:28px!important}.legend{bottom:28px!important}
+.leaflet-container{font-family:"JetBrains Mono",monospace}
+.lpin{display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--edge);background:var(--panel2);color:var(--ink);font:700 11px "JetBrains Mono",monospace}
+.lpin.cur{background:var(--green);transform-origin:center;box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 55%,transparent)}
+.lpin.past{background:var(--line);opacity:.75}
+.lpin.home{background:var(--peach);border-radius:2px}
+.lpin.home .i{width:16px;height:16px}
+.lcar{border-radius:50%;background:var(--accent);border:2px solid var(--edge)}
+.leaflet-tooltip.ltip{font:600 12px "JetBrains Mono",monospace;border:1px solid var(--edge);border-radius:2px;background:var(--panel2);color:var(--ink);box-shadow:none}
+.leaflet-tooltip.ltip.cur{background:var(--panel2)}
+.leaflet-tooltip-top.ltip::before{border-top-color:var(--edge)}
+.leaflet-control-zoom{margin-top:90px!important}
+.leaflet-control-zoom a{border-radius:2px!important}

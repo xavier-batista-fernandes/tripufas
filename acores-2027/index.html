@@ -8,6 +8,7 @@
 <script>try{const t=localStorage.getItem("acores-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -81,6 +82,7 @@
    </div>
    <div class="stage" id="stage">
     <div class="metrics" id="metrics"></div>
+    <div id="lmap" hidden></div>
     <svg id="svg" role="img" aria-label="Ilha de São Miguel com as paragens do dia"></svg>
     <div class="legend"><span><i style="background:var(--green)"></i>agora</span><span><i style="background:var(--panel2)"></i>a seguir</span><span><i style="background:var(--accent)"></i>carro</span></div>
     <div class="play"><button type="button" class="btn" id="replay"><svg class="i" aria-hidden="true"><use href="#i-replay"/></svg><span>Repetir</span></button><button type="button" class="btn" id="play"></button></div>
@@ -108,6 +110,7 @@
   <section class="page card" id="page" hidden></section>
  </div>
 </div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>
