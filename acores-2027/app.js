@@ -83,7 +83,7 @@ const draw=()=>{
   return `<g opacity="${st==='past'?.55:1}"><ellipse cx="${x}" cy="${y}" rx="7" ry="3.5" fill="var(--edge)" opacity=".25"/><line x1="${x}" y1="${y}" x2="${x}" y2="${y-h}" stroke="var(--edge)" stroke-width="2"/><circle cx="${x}" cy="${y-h}" r="${st==='cur'?13:10}" fill="${st==='cur'?'var(--green)':st==='past'?'var(--line)':'var(--panel2)'}" stroke="var(--edge)" stroke-width="2"/><text x="${x}" y="${y-h+4}" text-anchor="middle" font-size="${st==='cur'?13:11}" font-weight="800" fill="var(--ink)" style="stroke-width:0">${v.first+1}</text></g>`}).join('');
  const house=(x,y)=>`<g><path d="M${x-14},${y-8} L${x},${y-16} L${x+14},${y-8} L${x},${y} Z" fill="var(--peach)" stroke="var(--edge)" stroke-width="1.5"/><path d="M${x-14},${y-8} L${x-14},${y-26} L${x},${y-34} L${x},${y-16} Z" fill="var(--panel2)" stroke="var(--edge)" stroke-width="1.5"/><path d="M${x},${y-16} L${x},${y-34} L${x+14},${y-26} L${x+14},${y-8} Z" fill="var(--side)" stroke="var(--edge)" stroke-width="1.5"/><path d="M${x-16},${y-25} L${x},${y-44} L${x+16},${y-25} L${x},${y-33} Z" fill="var(--accent)" stroke="var(--edge)" stroke-width="1.5"/></g>`;
  const label=d.s[stepI][1].length>34?d.s[stepI][1].slice(0,32)+'…':d.s[stepI][1];
- const lw=label.length*8.2+44,lx=Math.min(Math.max(cur[0]-lw/2,10),W-lw-10),ly=Math.max(cur[1]-78,(document.getElementById('metrics').offsetHeight||60)+22);
+ const lw=label.length*7.3+36,lx=Math.min(Math.max(cur[0]-lw/2,10),W-lw-10),ly=Math.max(cur[1]-78,(document.getElementById('metrics').offsetHeight||60)+22);
  svg.innerHTML=`<path d="${path}" transform="translate(0 ${dep})" fill="var(--side)" stroke="var(--edge)" stroke-width="2" stroke-linejoin="round"/>
  <path d="${path}" fill="var(--land)" stroke="var(--edge)" stroke-width="2" stroke-linejoin="round"/>
  <path d="${routeD}" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 6" opacity=".7"/>
@@ -91,7 +91,7 @@ const draw=()=>{
  <g><rect x="${ap[0]-8}" y="${ap[1]-8}" width="16" height="16" rx="3" fill="var(--panel2)" stroke="var(--edge)" stroke-width="1.5" transform="rotate(45 ${ap[0]} ${ap[1]})"/></g>
  ${house(base[0],base[1])}${pins}
  <g id="carTok"><circle r="9" fill="var(--accent)" stroke="var(--edge)" stroke-width="2"/></g>
- <g><rect x="${lx}" y="${ly}" width="${lw}" height="32" rx="16" fill="var(--panel2)" stroke="var(--edge)" stroke-width="2"/><text x="${lx+lw/2}" y="${ly+21}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)" style="stroke-width:0">${esc(label)}</text></g>`;
+ <g><rect x="${lx}" y="${ly}" width="${lw}" height="28" rx="2" fill="var(--panel2)" stroke="var(--edge)" stroke-width="2"/><text x="${lx+lw/2}" y="${ly+18}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)" style="stroke-width:0">${esc(label)}</text></g>`;
  moveCar(route[stepI]);
 };
 const moveCar=to=>{const tok=$('carTok');if(!tok)return;const from=carPos||to;cancelAnimationFrame(anim);
