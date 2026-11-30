@@ -40,29 +40,37 @@ setT(theme);tbtn.addEventListener('click',()=>{theme=({auto:'light',light:'dark'
 
 /* barra lateral */
 const pend=d=>d.s.map(e=>(e[5]||{}).b).filter(b=>b&&!done[b]).length;
+const FC=['#d9a868','#5fa35a','#7d5fd6','#e0874a','#4a86d9','#3f9e93','#d65a78','#9aa33f'];
+const seen=store.get('seen',{});const opened=new Set([dayI]);
 const renderSide=()=>{
- $('dlist').innerHTML=days.map((d,i)=>`<li><button type="button" class="ditem" data-d="${i}" aria-current="${view==='roteiro'&&i===dayI}"><span class="n">${d.n}.</span><span class="t">${esc(d.d)} · ${esc(d.a)}</span>${pend(d)?`<span class="b" title="Por reservar">${pend(d)}</span>`:''}</button></li>`).join('');
+ $('dlist').innerHTML=days.map((d,i)=>{const op=opened.has(i),cur=view==='roteiro'&&i===dayI;const vis=d.s.filter((v,j)=>seen[i+'-'+j]).length;
+  return `<div class="fold${op?' open':''}"><button type="button" class="fh${cur?' cur':''}" data-fold="${i}" aria-expanded="${op}"><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg><svg class="i fic" style="color:${FC[i]}" aria-hidden="true"><use href="#i-folderf"/></svg><span class="t">${String(d.n).padStart(2,'0')}. ${esc(d.d)} · ${esc(d.a)}</span><span class="cnt">${vis}/${d.s.length}</span></button>`+
+  (op?`<ul class="files">${d.s.map((v,j)=>`<li><button type="button" class="file" data-d="${i}" data-s="${j}" aria-current="${cur&&j===stepI}"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg><span class="t">${esc(v[1])}</span><time>${esc(v[0])}</time></button></li>`).join('')}</ul>`:'')+`</div>`}).join('');
  const n=allTasks.filter(t=>done[t.id]).length;
  $('progn').textContent=n+' / '+allTasks.length;$('progb').style.width=(n/allTasks.length*100)+'%';
  $('navck').textContent=n+'/'+allTasks.length;
 };
-$('dlist').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){stop();dayI=+b.dataset.d;stepI=0;carPos=null;view='roteiro';try{history.replaceState(null,'','#roteiro')}catch(e){}save();render()}});
+$('dlist').addEventListener('click',e=>{
+ const f=e.target.closest('[data-fold]');
+ if(f){const i=+f.dataset.fold;if(i!==dayI||view!=='roteiro'){stop();dayI=i;stepI=0;carPos=null;opened.clear();opened.add(i);view='roteiro';try{history.replaceState(null,'','#roteiro')}catch(err){}save();render()}else{opened.has(i)?opened.delete(i):opened.add(i);renderSide()}return}
+ const b=e.target.closest('[data-s]');if(b){stop();const i=+b.dataset.d;if(i!==dayI)carPos=null;dayI=i;stepI=+b.dataset.s;view='roteiro';try{history.replaceState(null,'','#roteiro')}catch(err){}save();render()}});
 document.querySelector('.navs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)});
-const save=()=>{store.set('day',dayI);store.set('step',stepI)};
+const save=()=>{store.set('day',dayI);store.set('step',stepI);if(!opened.has(dayI)){opened.clear();opened.add(dayI)}seen[dayI+'-'+stepI]=1;store.set('seen',seen)};
 
 /* palco: ilha isométrica */
 const svg=$('svg');
 const coordOf=(d,j)=>{for(let k=j;k>=0;k--){const c=P[d.s[k][3]];if(c)return c}return P['Mercure Ponta Delgada Azores']};
 let proj=null;
-const makeProj=(W,H)=>{const lat0=37.80,c=Math.cos(lat0*Math.PI/180);const raw=(la,lo)=>{const x=(lo+25.5)*c*100,y=(lat0-la)*100;return[x+y*.35,y*.75-x*.12]};
- const pts=island.map(p=>raw(p[1],p[0]));const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
- const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
- const top=(document.getElementById('metrics').offsetHeight||60)+70,bot=70,pad=24;const k=Math.min((W-2*pad)/(maxX-minX),(H-top-bot)/(maxY-minY+8));
- const ox=(W-(maxX-minX)*k)/2-minX*k,oy=top+((H-top-bot)-(maxY-minY)*k)/2-minY*k;
+const makeProj=(W,H,focus)=>{const lat0=37.80,c=Math.cos(lat0*Math.PI/180);const raw=(la,lo)=>{const x=(lo+25.5)*c*100,y=(lat0-la)*100;return[x+y*.35,y*.75-x*.12]};
+ const pts=(focus&&focus.length?focus:island.map(p=>[p[1],p[0]])).map(p=>raw(p[0],p[1]));const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+ let minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+ const mx=Math.max(38,(maxX-minX)*1.3),my=Math.max(17,(maxY-minY)*1.5),cx=(minX+maxX)/2,cy=(minY+maxY)/2;
+ const top=(document.getElementById('metrics').offsetHeight||60)+80,bot=70,pad=40;const k=Math.min((W-2*pad)/mx,(H-top-bot)/my);
+ const ox=W/2-cx*k,oy=top+(H-top-bot)/2-cy*k;
  return (la,lo)=>{const r=raw(la,lo);return[ox+r[0]*k,oy+r[1]*k]}};
 const draw=()=>{
  const W=svg.clientWidth,Hh=svg.clientHeight;if(!W||!Hh||view!=='roteiro')return;
- proj=makeProj(W,Hh);const d=days[dayI];
+ const d=days[dayI];proj=makeProj(W,Hh,d.s.map(v=>P[v[3]]).filter(Boolean).concat([P['Mercure Ponta Delgada Azores']]));
  const path=island.map((p,i)=>(i?'L':'M')+proj(p[1],p[0]).map(v=>v.toFixed(1)).join(',')).join('')+'Z';
  const dep=Math.max(10,W/70);
  const seen=new Map();d.s.forEach((e,j)=>{const c=P[e[3]];if(!c)return;const key=c.join();if(!seen.has(key))seen.set(key,{c,j,first:j});else seen.get(key).j=j});
@@ -169,5 +177,5 @@ const render=()=>{
  const r=view==='roteiro';$('centre').hidden=!r;$('right').hidden=!r;$('page').hidden=r;
  renderSide();if(r)renderDay();else{stop();renderPage()}
 };
-stop();render();
+seen[dayI+'-'+stepI]=1;stop();render();
 }
