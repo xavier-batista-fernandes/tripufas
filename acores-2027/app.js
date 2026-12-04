@@ -65,7 +65,7 @@ const makeProj=(W,H,focus)=>{const lat0=37.80,c=Math.cos(lat0*Math.PI/180);const
  const pts=(focus&&focus.length?focus:island.map(p=>[p[1],p[0]])).map(p=>raw(p[0],p[1]));const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
  let minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
  const mx=Math.max(38,(maxX-minX)*1.3),my=Math.max(17,(maxY-minY)*1.5),cx=(minX+maxX)/2,cy=(minY+maxY)/2;
- const top=(document.getElementById('metrics').offsetHeight||60)+80,bot=70,pad=40;const k=Math.min((W-2*pad)/mx,(H-top-bot)/my);
+ const mh=document.getElementById('metrics').offsetHeight,top=mh?mh+80:40,bot=70,pad=W<500?20:40;const k=Math.min((W-2*pad)/mx,(H-top-bot)/my);
  const ox=W/2-cx*k,oy=top+(H-top-bot)/2-cy*k;
  return (la,lo)=>{const r=raw(la,lo);return[ox+r[0]*k,oy+r[1]*k]}};
 const drawSvg=()=>{
@@ -99,16 +99,18 @@ const moveCar=to=>{const tok=$('carTok');if(!tok)return;const from=carPos||to;ca
  const tick=t=>{const k=dur?Math.min(1,(t-t0)/dur):1,e=k<.5?2*k*k:1-((-2*k+2)**2)/2;const x=from[0]+(to[0]-from[0])*e,y=from[1]+(to[1]-from[1])*e;tok.setAttribute('transform',`translate(${x} ${y-4})`);carPos=[x,y];if(k<1)anim=requestAnimationFrame(tick)};anim=requestAnimationFrame(tick)};
 /* mapa real (Leaflet + OpenStreetMap/CARTO, rotas OSRM); se não carregar, fica a ilha desenhada */
 let useMap=typeof L!=='undefined';
+let carStep=0,carIdx=0,fitB=null;
+const refit=()=>{if(!lmap||!fitB)return;const mh=$('metrics').offsetHeight;lmap.fitBounds(fitB,{paddingTopLeft:[24,mh?mh+40:24],paddingBottomRight:[24,70],maxZoom:15,animate:false})};
 let lmap=null,tiles=null,routeL=null,pinL=null,carM=null,mapDay=-1,tileErr=0,tileOk=0,carLL=null,canim=null;
 const routes=store.get('routes',{});
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches)};
 const setTiles=()=>{if(!lmap)return;if(tiles)lmap.removeLayer(tiles);
- tiles=L.tileLayer('https://{s}.basemaps.cartocdn.com/'+(isDark()?'dark_all':'light_all')+'/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap · © CARTO'}).addTo(lmap);
- tiles.on('tileerror',()=>{tileErr++;if(tileErr>3&&!tileOk)fallback()});tiles.on('tileload',()=>{tileOk++})};
+ const E='https://server.arcgisonline.com/ArcGIS/rest/services/',T='/MapServer/tile/{z}/{y}/{x}',at='Tiles © Esri — Esri, HERE, Garmin, © OpenStreetMap';const base=isDark()?L.tileLayer(E+'Canvas/World_Dark_Gray_Base'+T,{maxZoom:19,maxNativeZoom:16,attribution:at}):L.tileLayer(E+'World_Street_Map'+T,{maxZoom:19,attribution:at});tiles=L.layerGroup([base].concat(isDark()?[L.tileLayer(E+'Canvas/World_Dark_Gray_Reference'+T,{maxZoom:19,maxNativeZoom:16})]:[])).addTo(lmap);
+ base.on('tileerror',()=>{tileErr++;if(tileErr>3&&!tileOk)fallback()});base.on('tileload',()=>{tileOk++})};
 window.__onTheme=setTiles;
 const fallback=()=>{if(!useMap)return;useMap=false;try{lmap.remove()}catch(e){}lmap=null;$('lmap').hidden=true;svg.style.display='';carPos=null;drawSvg()};
 const initMap=()=>{const el=$('lmap');el.hidden=false;svg.style.display='none';
- try{lmap=L.map(el,{zoomControl:false,attributionControl:true});L.control.zoom({position:'topright'}).addTo(lmap);setTiles();routeL=L.layerGroup().addTo(lmap);pinL=L.layerGroup().addTo(lmap)}catch(e){fallback()}};
+ try{lmap=L.map(el,{zoomControl:false,attributionControl:true,maxZoom:19});L.control.zoom({position:'topright'}).addTo(lmap);setTiles();routeL=L.layerGroup().addTo(lmap);pinL=L.layerGroup().addTo(lmap)}catch(e){fallback()}};
 const accent=()=>getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#e08a35';
 const loadRoute=(i,pts)=>{const d=days[i];const seq=pts.filter((p,k)=>!k||p.join()!==pts[k-1].join());
  const drawLine=(ll,real)=>{if(i!==dayI||!routeL)return;routeL.clearLayers();L.polyline(ll,{color:isDark()?'#eba25a':'#e08a35',weight:real?4:3,opacity:.85,dashArray:real?null:'6 8'}).addTo(routeL)};
@@ -118,13 +120,18 @@ const loadRoute=(i,pts)=>{const d=days[i];const seq=pts.filter((p,k)=>!k||p.join
  fetch('https://router.project-osrm.org/route/v1/driving/'+seq.map(c=>c[1].toFixed(5)+','+c[0].toFixed(5)).join(';')+'?overview=full&geometries=geojson')
   .then(r=>r.ok?r.json():Promise.reject()).then(j=>{const g=j.routes&&j.routes[0];if(!g)return;const ll=g.geometry.coordinates.map(c=>[+c[1].toFixed(5),+c[0].toFixed(5)]);routes[i]=ll;store.set('routes',routes);drawLine(ll,true)}).catch(()=>{});
 };
+const near=(r,c,a,b)=>{let bi=a,bd=1e9;for(let q=a;q<=b;q++){const d=(r[q][0]-c[0])**2+(r[q][1]-c[1])**2;if(d<bd){bd=d;bi=q}}return bi};
+const pathAlong=(r,from,to,s0,s1)=>{if(from===to||(from[0]===to[0]&&from[1]===to[1]))return[to];if(!r||r.length<2)return[from,to];
+ const n=r.length-1;let a=Math.min(carIdx,n);if((r[a][0]-from[0])**2+(r[a][1]-from[1])**2>4e-6)a=near(r,from,0,n);
+ let b=s1>=s0?near(r,to,a,n):near(r,to,0,a);carIdx=b;
+ const seg=s1>=s0?r.slice(a,b+1):r.slice(b,a+1).reverse();return[from].concat(seg,[to])};
 const pinIcon=(n,st)=>L.divIcon({className:'lpin '+st,html:'<span>'+n+'</span>',iconSize:[26,26],iconAnchor:[13,13]});
 const drawMap=()=>{if(!lmap)initMap();if(!useMap||!lmap)return;
  const d=days[dayI],base=P['Mercure Ponta Delgada Azores'];
  const pts=d.s.map((v,j)=>coordOf(d,j));
  lmap.invalidateSize();
- if(mapDay!==dayI){mapDay=dayI;carLL=null;
-  const all=pts.concat([base]);lmap.fitBounds(L.latLngBounds(all),{paddingTopLeft:[30,($('metrics').offsetHeight||60)+40],paddingBottomRight:[30,80],maxZoom:15,animate:false});
+ if(mapDay!==dayI){mapDay=dayI;carLL=null;carIdx=0;
+  fitB=L.latLngBounds(pts.concat([base]));refit();
   loadRoute(dayI,pts)}
  pinL.clearLayers();
  const seen=new Map();d.s.forEach((e,j)=>{const c=P[e[3]];if(!c)return;const k=c.join();if(!seen.has(k))seen.set(k,{c,j,first:j});else seen.get(k).j=j});
@@ -135,13 +142,18 @@ const drawMap=()=>{if(!lmap)initMap();if(!useMap||!lmap)return;
   m.bindTooltip(d.s[v.first][1],{direction:'top',offset:[0,-14],permanent:st==='cur',className:st==='cur'?'ltip cur':'ltip'})});
  const cur=pts[stepI];
  if(!carM)carM=L.marker(cur,{icon:L.divIcon({className:'lcar',iconSize:[18,18],iconAnchor:[9,9]}),interactive:false,zIndexOffset:900}).addTo(lmap);
- const from=carLL||cur;carLL=cur;cancelAnimationFrame(canim);
- const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,t0=performance.now(),dur=reduce?0:900;
- const tick=t=>{const k=dur?Math.min(1,(t-t0)/dur):1,e=k<.5?2*k*k:1-((-2*k+2)**2)/2;carM.setLatLng([from[0]+(cur[0]-from[0])*e,from[1]+(cur[1]-from[1])*e]);if(k<1)canim=requestAnimationFrame(tick)};canim=requestAnimationFrame(tick);
+ const from=carLL||cur,prevStep=carStep;carLL=cur;carStep=stepI;cancelAnimationFrame(canim);
+ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const path=pathAlong(routes[dayI],from,cur,prevStep,stepI);
+ const cum=[0];for(let q=1;q<path.length;q++)cum.push(cum[q-1]+Math.hypot(path[q][0]-path[q-1][0],(path[q][1]-path[q-1][1])*.79));
+ const tot=cum[cum.length-1],t0=performance.now(),dur=reduce||!tot?0:Math.min(2300,Math.max(700,tot*9000));
+ const at=dd=>{let q=1;while(q<cum.length-1&&cum[q]<dd)q++;const a=path[q-1],b=path[q],seg=cum[q]-cum[q-1]||1,f=Math.max(0,Math.min(1,(dd-cum[q-1])/seg));return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]};
+ const tick=t=>{const k=dur?Math.min(1,(t-t0)/dur):1,e=k<.5?2*k*k:1-((-2*k+2)**2)/2;const ll=path.length>1?at(e*tot):cur;carM.setLatLng(ll);
+  if(dur&&!lmap.getBounds().pad(-.1).contains(ll))lmap.panTo(ll,{animate:false});if(k<1)canim=requestAnimationFrame(tick)};canim=requestAnimationFrame(tick);
  if(!lmap.getBounds().pad(-.15).contains(cur))lmap.panTo(cur,{animate:!reduce});
 };
 const draw=()=>useMap?drawMap():drawSvg();
-const ro=new ResizeObserver(()=>{carPos=null;if(useMap&&lmap)lmap.invalidateSize();else drawSvg()});ro.observe($('stage'));
+const ro=new ResizeObserver(()=>{carPos=null;if(useMap&&lmap){lmap.invalidateSize();refit()}else drawSvg()});ro.observe($('stage'));
 
 /* passos */
 const renderDay=()=>{
@@ -156,7 +168,7 @@ const renderDay=()=>{
  $('metrics').innerHTML=met.map(m=>`<div class="metric"><span>${ico(m[0])}${m[1]}</span><b>${esc(m[2])}</b></div>`).join('');
  $('track').innerHTML=d.s.map((v,j)=>`<button type="button" class="st${j<stepI?' past':''}" data-s="${j}" aria-current="${j===stepI}"><span class="c">${j+1}</span><span class="l">${esc(v[0])}</span><span class="l">${esc(KL[v[4]])}</span></button>`).join('');
  $('stepn').textContent=`Passo ${stepI+1} de ${d.s.length}`;
- const on=$('track').querySelector('[aria-current=true]');if(on)on.scrollIntoView({block:'nearest',inline:'center'});
+ const on=$('track').querySelector('[aria-current=true]');if(on){const tk=$('track');const a=tk.getBoundingClientRect(),b=on.getBoundingClientRect();tk.scrollLeft+=b.left-a.left-(a.width-b.width)/2}
  $('sh').innerHTML=`<span>PASSO ${stepI+1} / ${d.s.length}</span><span class="badge ${e[4]}">${esc(KL[e[4]].toUpperCase())}</span>`;
  $('stt').textContent=e[1];
  $('when').textContent=e[0]+(x.end?' – '+x.end:'')+(x.drv?` · ${fmtMin(x.drv)} de carro até aqui`:'');
@@ -174,6 +186,7 @@ const renderDay=()=>{
  $('prev').disabled=dayI===0&&stepI===0;
  $('nextl').textContent=nx?'Seguinte: '+nx[1]:dayI<7?'Dia '+(dayI+2)+': '+days[dayI+1].t:'Fim da viagem';
  $('next').disabled=!nx&&dayI===7;
+ $('mstep').textContent=`Dia ${dayI+1} · passo ${stepI+1}/${d.s.length} · ${e[0]}`;$('mtitle').textContent=e[1];$('mprev').disabled=$('prev').disabled;$('mnext').disabled=$('next').disabled;
  const tr=d.tr;
  $('learn').innerHTML=`<h3>TRILHO DO DIA</h3><div class="task"><span>${ico('boot')}</span><div><b>${esc(tr.c)} · ${esc(tr.n)}</b><p>${esc(tr.info)} · ${tr.closed?'fechado no site oficial':tr.inc?'já no plano':'se houver tempo'}</p><p>${esc(tr.note)}</p><p><a href="${esc(tr.u)}" target="_blank" rel="noopener">Trilho oficial ↗</a></p></div></div>`+
   (d.s.some(v=>(v[5]||{}).b)?`<h3 style="margin-top:12px">PARA ESTE DIA</h3>`+d.s.filter(v=>(v[5]||{}).b).map(v=>{const t=allTasks.find(t=>t.id===v[5].b);return t?taskHTML(t):''}).join(''):'');
@@ -186,6 +199,7 @@ const step=dlt=>{const d=days[dayI];let s=stepI+dlt;
  else if(s>=d.s.length){if(dayI===7){stop();return}dayI++;carPos=null;s=0}
  stepI=s;save();render()};
 $('prev').addEventListener('click',()=>{stop();step(-1)});
+$('mprev').addEventListener('click',()=>{stop();step(-1)});$('mnext').addEventListener('click',()=>{stop();step(1)});
 $('next').addEventListener('click',()=>{stop();step(1)});
 $('track').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){stop();stepI=+b.dataset.s;save();render()}});
 const stop=()=>{playing=false;clearInterval(timer);$('play').innerHTML=ico('play')+'<span>Reproduzir</span>'};
@@ -218,7 +232,7 @@ const renderPage=()=>{const el=$('page');
 
 const render=()=>{
  document.querySelectorAll('#tabs [data-v]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
- const r=view==='roteiro';$('centre').hidden=!r;$('right').hidden=!r;$('page').hidden=r;
+ const r=view==='roteiro';$('centre').hidden=!r;$('right').hidden=!r;$('page').hidden=r;$('mbar').hidden=!r;
  renderSide();if(r)renderDay();else{stop();renderPage()}
 };
 seen[dayI+'-'+stepI]=1;stop();render();
