@@ -205,3 +205,19 @@ tfoot td{font-weight:800;border-bottom:0}
 }
 
 [hidden]{display:none!important}
+
+/* resumo do dia */
+.pv{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:2px;background:var(--panel2);padding:0 16px}
+.pv summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;cursor:pointer;font-size:12px;font-weight:700;list-style:none}
+.pv summary::-webkit-details-marker{display:none}
+.pv summary span{display:inline-flex;gap:8px;align-items:center}
+.pv summary small{font-weight:600;color:var(--muted)}
+.pv[open] summary{border-bottom:1px solid var(--line)}
+.pvt{margin:12px 0;line-height:1.6;font-size:14px}
+.pvl{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.pvl li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;font-size:13px;padding:6px 0;border-top:1px dashed var(--line)}
+.pvl li span{display:inline-flex;gap:8px;align-items:center}
+.pvl b{font-size:11px;padding:2px 8px;border:1.5px solid var(--edge);border-radius:2px;white-space:nowrap}
+.pvl .ok b{background:var(--green);color:var(--green-ink);border-color:transparent}
+.pvl .todo b{background:var(--peach);color:var(--ink)}
+.pvl .soft b{border-color:var(--line);color:var(--muted);font-weight:600}

@@ -155,11 +155,24 @@ const drawMap=()=>{if(!lmap)initMap();if(!useMap||!lmap)return;
 const draw=()=>useMap?drawMap():drawSvg();
 const ro=new ResizeObserver(()=>{carPos=null;if(useMap&&lmap){lmap.invalidateSize();refit()}else drawSvg()});ro.observe($('stage'));
 
+
+/* resumo do dia: o que está reservado e o que falta */
+const pvItems=d=>{const L=[];const T=id=>allTasks.find(t=>t.id===id);
+ if(d.n===1){L.push(['ok','plane','Voo S4125 · 14:05 → 15:35','Pago']);L.push(['ok','car','Carro Ilha Verde · levantar às 16:00 no terminal','Pago']);L.push(['ok','key','Mercure · check-in a partir das 15:00','Reservado'])}
+ else if(d.n===8)L.push(['ok','out','Mercure · check-out até às 12:00','Reservado']);
+ else L.push(['ok','bed','Noite no Mercure, pequeno-almoço e spa incluídos','Reservado']);
+ d.s.forEach(v=>{const x=v[5]||{};if(x.b&&x.b!=='carro'){const t=T(x.b),ok=!!done[x.b];L.push([ok?'ok':'todo',x.b==='checkin'?'plane':'ticket',v[0]+' · '+v[1],x.b==='checkin'?(ok?'Feito':'Fazer check-in online'):(ok?'Reservado':'Por reservar')])}
+  else if(x.bt)L.push(['soft','fork',v[0]+' · '+v[1],x.bt])});
+ if(d.n===8){L.push(['ok','car','Carro · entregar às 16:00 no aeroporto','Pago']);L.push(['ok','plane','Voo S4128 · 20:00 → 23:15','Pago'])}
+ return L};
+const renderPv=d=>{const L=pvItems(d),n=L.filter(l=>l[0]==='todo').length;
+ $('pv').innerHTML=`<summary><span>${ico('file')}RESUMO DO DIA</span><small>${n?n+' por reservar':'tudo tratado'}</small></summary><p class="pvt">${esc(d.pv||'')}</p><ul class="pvl">${L.map(l=>`<li class="${l[0]}"><span>${ico(l[1])}${esc(l[2])}</span><b>${esc(l[3])}</b></li>`).join('')}</ul>`};
 /* passos */
 const renderDay=()=>{
  const d=days[dayI],e=d.s[stepI],x=e[5]||{};
  $('crumb').textContent=`Dia ${d.n} de 8 · ${d.d} de fevereiro`;
  $('title').textContent=d.t;
+ renderPv(d);
  $('subt').textContent=d.n===8?'Último dia: check-out, Ponta Delgada e voo às 20:00.':d.n===1?'Chegada, carro e primeira noite no Mercure.':'Sai do Mercure de manhã e volta ao fim do dia.';
  const drv=d.s.reduce((a,v)=>a+((v[5]||{}).drv||0),0),stops=d.s.filter(v=>!['bf','co','ci','fly','spa','car'].includes(v[4])).length;
  $('chips').innerHTML=`<span class="chip a">${ico('clock')}${esc(d.s[0][0])}</span><span class="chip b">${ico('car')}${fmtMin(drv)}</span><span class="chip c">${ico('pin')}${stops} paragens</span>`;
