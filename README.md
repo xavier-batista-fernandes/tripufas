@@ -40,6 +40,10 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
+## Credits
+
+The map uses OpenStreetMap data (ODbL), CARTO basemaps, MapLibre GL JS, AWS Terrain Tiles and OSRM routing. Their licences require attribution on the map, so it stays as a collapsed (i) button in the map corner, which links to the full list under Settings > Credits and licences (`CREDITS` in `core.js`). Do not remove it.
+
 ## Privacy
 
 The repository and the site are public. Never commit booking confirmation numbers, tax numbers, addresses, card details or documents.

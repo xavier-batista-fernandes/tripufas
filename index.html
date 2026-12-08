@@ -59,6 +59,7 @@
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
 <symbol id="i-lang" viewBox="0 0 24 24"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></symbol>
 <symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c.9 0 1.7-.7 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1a1.7 1.7 0 0 1 1.7-1.7h2A5.6 5.6 0 0 0 22 11c0-5-4.5-9-10-9z"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
 <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
 </defs></svg>
 
@@ -158,7 +159,18 @@
    <p class="hint" data-i18n="resetHint"></p>
    <button type="button" class="btn ghost" id="resetChecklist"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg><span data-i18n="resetChecklist"></span></button>
   </fieldset>
+  <fieldset class="opt">
+   <legend><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span data-i18n="aboutLabel"></span></legend>
+   <button type="button" class="btn ghost" id="openCredits" aria-haspopup="dialog" aria-controls="credits"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span data-i18n="credits"></span></button>
+  </fieldset>
   <p class="build" id="buildInfo"></p>
+ </form>
+</dialog>
+<dialog class="settings credits" id="credits" aria-labelledby="creditsTitle">
+ <form method="dialog" class="settings-in">
+  <header class="settings-head"><h2 id="creditsTitle" data-i18n="credits"></h2><button type="submit" class="btn icon-btn" data-i18n-aria="close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></header>
+  <p class="hint" data-i18n="creditsIntro"></p>
+  <ul class="credit-list" id="creditList"></ul>
  </form>
 </dialog>
 <script>window.TRIPUFAS_BUILD="__BUILD__"; /* replaced with the commit id on deploy, so browsers never mix old and new files */</script>

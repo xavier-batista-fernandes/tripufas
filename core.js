@@ -29,6 +29,23 @@ $('buildInfo').textContent=t('version',{v:window.TRIPUFAS_BUILD&&!/__/.test(wind
 Tripufas.onReset=null;
 $('resetChecklist').addEventListener('click',()=>{if(Tripufas.onReset&&confirm(t('resetConfirm'))){Tripufas.onReset();dlg.close()}});
 
+/* credits and licences: required attribution for the map data and services */
+const CREDITS=[
+ ['OpenStreetMap contributors','https://www.openstreetmap.org/copyright','creditOsm'],
+ ['CARTO','https://carto.com/attributions','creditCarto'],
+ ['MapLibre GL JS','https://maplibre.org/','creditMaplibre'],
+ ['AWS Terrain Tiles','https://registry.opendata.aws/terrain-tiles/','creditTerrain'],
+ ['OSRM','https://project-osrm.org/','creditOsrm'],
+ ['JetBrains Mono / Google Fonts','https://fonts.google.com/specimen/JetBrains+Mono','creditFonts'],
+ ['unpkg','https://unpkg.com/','creditUnpkg']];
+const cdlg=$('credits');
+$('creditList').innerHTML=CREDITS.map(([n,u,k])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a><span>${esc(t(k))}</span></li>`).join('');
+Tripufas.openCredits=()=>{if(dlg.open)dlg.close();cdlg.showModal()};
+$('openCredits').addEventListener('click',Tripufas.openCredits);
+cdlg.addEventListener('click',e=>{if(e.target===cdlg)cdlg.close()});
+/* the map's (i) button links here */
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-credits]');if(a){e.preventDefault();Tripufas.openCredits()}});
+
 /* breadcrumbs: [{text, href, icon}], the last item is the current page */
 Tripufas.crumbs=items=>{$('crumbs').innerHTML='<ol>'+items.map((it,i)=>i<items.length-1
  ?`<li><a href="${esc(it.href)}">${it.icon?ico(it.icon):''}${esc(it.text)}</a></li>`

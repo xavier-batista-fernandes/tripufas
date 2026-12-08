@@ -33,7 +33,7 @@ let view=VIEWS.includes(hashView())?hashView():'itinerary';
 const done=store.get('done',{});
 const allTasks=tasks.flatMap(g=>g.items);
 allTasks.forEach(t=>{if(t.fixed)done[t.id]=true});
-let playing=false,timer=null,carPos=null,anim=null;
+let playing=false,timer=null,carPos=null;
 
 /* top bar */
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)});
@@ -99,13 +99,11 @@ const drawSvg=()=>{
  <g><rect x="${lx}" y="${ly}" width="${lw}" height="28" rx="2" fill="var(--panel2)" stroke="var(--edge)" stroke-width="2"/><text x="${lx+lw/2}" y="${ly+18}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)" style="stroke-width:0">${esc(label)}</text></g>`;
  moveCar(route[stepI]);
 };
-const moveCar=to=>{const tok=$('carTok');if(!tok)return;const from=carPos||to;cancelAnimationFrame(anim);
- const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;const t0=performance.now(),dur=reduce?0:900;
- const tick=t=>{const k=dur?Math.min(1,(t-t0)/dur):1,e=k<.5?2*k*k:1-((-2*k+2)**2)/2;const x=from[0]+(to[0]-from[0])*e,y=from[1]+(to[1]-from[1])*e;tok.setAttribute('transform',`translate(${x} ${y-4})`);carPos=[x,y];if(k<1)anim=requestAnimationFrame(tick)};anim=requestAnimationFrame(tick)};
+const moveCar=to=>{const tok=$('carTok');if(!tok)return;tok.setAttribute('transform',`translate(${to[0]} ${to[1]-4})`);carPos=to}; /* jumps straight to the step, no animation */
 /* real map (TripMap: MapLibre + CARTO + terrain, 3D view, OSRM routes); falls back to the drawn island */
 let useMap=typeof TripMap!=='undefined'&&typeof maplibregl!=='undefined';
-let carStep=0,carIdx=0,fitP=null;
-let tm=null,mapDay=-1,carLL=null,canim=null;
+let fitP=null;
+let tm=null,mapDay=-1;
 const routes=store.get('routes',{});
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches)};
 const refit=()=>{if(!tm||!fitP)return;tm.fit(fitP,{top:56,right:56,bottom:70,left:24})};
@@ -113,7 +111,7 @@ window.__onTheme=()=>{if(tm)tm.setDark(isDark())};
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(tm)tm.setDark(isDark())});
 const fallback=()=>{if(!useMap)return;useMap=false;if(tm)tm.remove();tm=null;$('lmap').hidden=true;svg.style.display='';carPos=null;drawSvg()};
 const initMap=()=>{const el=$('lmap');el.hidden=false;svg.style.display='none';
- try{tm=new TripMap(el,{dark:isDark(),labels:{to3d:t('map3d'),to2d:t('map2d')},onFail:fallback})}catch(e){fallback()}};
+ try{tm=new TripMap(el,{dark:isDark(),creditsLink:'<a href="#credits" data-credits>'+t('creditsMap')+'</a>',labels:{to3d:t('map3d'),to2d:t('map2d')},onFail:fallback})}catch(e){fallback()}};
 const loadRoute=(i,pts)=>{const seq=pts.filter((p,k)=>!k||p.join()!==pts[k-1].join());
  const drawLine=(ll,real)=>{if(i!==dayI||!tm)return;tm.setRoute(ll,real)};
  if(routes[i]){drawLine(routes[i],true);return}
@@ -122,16 +120,11 @@ const loadRoute=(i,pts)=>{const seq=pts.filter((p,k)=>!k||p.join()!==pts[k-1].jo
  fetch('https://router.project-osrm.org/route/v1/driving/'+seq.map(c=>c[1].toFixed(5)+','+c[0].toFixed(5)).join(';')+'?overview=full&geometries=geojson')
   .then(r=>r.ok?r.json():Promise.reject()).then(j=>{const g=j.routes&&j.routes[0];if(!g)return;const ll=g.geometry.coordinates.map(c=>[+c[1].toFixed(5),+c[0].toFixed(5)]);routes[i]=ll;store.set('routes',routes);drawLine(ll,true)}).catch(()=>{});
 };
-const near=(r,c,a,b)=>{let bi=a,bd=1e9;for(let q=a;q<=b;q++){const d=(r[q][0]-c[0])**2+(r[q][1]-c[1])**2;if(d<bd){bd=d;bi=q}}return bi};
-const pathAlong=(r,from,to,s0,s1)=>{if(from===to||(from[0]===to[0]&&from[1]===to[1]))return[to];if(!r||r.length<2)return[from,to];
- const n=r.length-1;let a=Math.min(carIdx,n);if((r[a][0]-from[0])**2+(r[a][1]-from[1])**2>4e-6)a=near(r,from,0,n);
- let b=s1>=s0?near(r,to,a,n):near(r,to,0,a);carIdx=b;
- const seg=s1>=s0?r.slice(a,b+1):r.slice(b,a+1).reverse();return[from].concat(seg,[to])};
 const drawMap=()=>{if(!tm)initMap();if(!useMap||!tm)return;
  const d=days[dayI],base=P[baseQuery(d)];
  const pts=d.stops.map((v,j)=>coordOf(d,j));
  tm.resize();
- if(mapDay!==dayI){mapDay=dayI;carLL=null;carIdx=0;
+ if(mapDay!==dayI){mapDay=dayI;
   fitP=pts.concat([base]);refit();
   loadRoute(dayI,pts)}
  const seen=new Map();d.stops.forEach((e,j)=>{const c=P[e[3]];if(!c)return;const k=c.join();if(!seen.has(k))seen.set(k,{c,j,first:j});else seen.get(k).j=j});
@@ -140,16 +133,8 @@ const drawMap=()=>{if(!tm)initMap();if(!useMap||!tm)return;
   pins.push({at:v.c,cls:st,html:String(v.first+1),label:loc(d.stops[v.first][1]),open:st==='cur',z:st==='cur'?1000:1,onClick:()=>{stop();stepI=v.first;save();render()}})});
  tm.setPins(pins);
  const cur=pts[stepI];
- tm.setCar(carLL||cur);
- const from=carLL||cur,prevStep=carStep;carLL=cur;carStep=stepI;cancelAnimationFrame(canim);
- const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
- const path=pathAlong(routes[dayI],from,cur,prevStep,stepI);
- const cum=[0];for(let q=1;q<path.length;q++)cum.push(cum[q-1]+Math.hypot(path[q][0]-path[q-1][0],(path[q][1]-path[q-1][1])*.79));
- const tot=cum[cum.length-1],t0=performance.now(),dur=reduce||!tot?0:Math.min(2300,Math.max(700,tot*9000));
- const at=dd=>{let q=1;while(q<cum.length-1&&cum[q]<dd)q++;const a=path[q-1],b=path[q],seg=cum[q]-cum[q-1]||1,f=Math.max(0,Math.min(1,(dd-cum[q-1])/seg));return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]};
- const tick=now=>{const k=dur?Math.min(1,(now-t0)/dur):1,e=k<.5?2*k*k:1-((-2*k+2)**2)/2;const ll=path.length>1?at(e*tot):cur;tm.setCar(ll);
-  if(dur&&!tm.contains(ll,.1))tm.panTo(ll,false);if(k<1)canim=requestAnimationFrame(tick)};canim=requestAnimationFrame(tick);
- if(!tm.contains(cur,.15))tm.panTo(cur,!reduce);
+ tm.setCar(cur); /* no animation between steps */
+ if(!tm.contains(cur,.15))tm.panTo(cur,false);
 };
 const draw=()=>useMap?drawMap():drawSvg();
 const ro=new ResizeObserver(()=>{carPos=null;if(useMap&&tm){tm.resize();refit()}else drawSvg()});ro.observe($('stage'));

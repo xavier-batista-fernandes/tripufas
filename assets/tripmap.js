@@ -110,13 +110,19 @@
         zoom: o.center ? 9 : 1.5,
         pitch: this.is3d ? PITCH : 0,
         maxPitch: 75,
-        attributionControl: { compact: true },
+        attributionControl: false,
         pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
         fadeDuration: 150,
       }));
       map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
       this.toggle = new Toggle3d(this);
       map.addControl(this.toggle, 'top-right');
+      // Licences (OSM ODbL, CARTO) require attribution on the map: keep it as a
+      // collapsed (i) button with a link to the full credits page.
+      map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: o.creditsLink || '' }), 'top-right');
+      // MapLibre opens the compact attribution on start; start it collapsed instead.
+      const collapse = () => el.querySelectorAll('.maplibregl-compact-show').forEach((n) => { n.classList.remove('maplibregl-compact-show'); n.setAttribute('open', ''); });
+      collapse(); map.once('load', collapse);
       map.on('style.load', () => this._decorate());
       map.on('pitchend', () => {
         // Tilting by hand (two fingers / right drag) also counts as 3D.

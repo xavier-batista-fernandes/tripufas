@@ -321,3 +321,9 @@ main:focus{outline:none}
 .opt .btn{justify-self:start;min-height:44px}
 .build{margin:0;font-size:11px;color:var(--muted);text-align:right}
 @media(max-width:600px){.settings{margin:auto auto 0;width:100vw;max-width:100vw;border-width:1.5px 0 0}}
+
+/* credits dialog */
+.credit-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.credit-list li{display:flex;flex-direction:column;gap:2px;font-size:13px}
+.credit-list a{color:var(--ink);font-weight:700}
+.credit-list span{color:var(--muted);font-size:12px}
