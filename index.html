@@ -55,6 +55,11 @@
 <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
 <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
 <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 0 1 1-1h12l-2 4 2 4H5"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-lang" viewBox="0 0 24 24"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></symbol>
+<symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c.9 0 1.7-.7 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1a1.7 1.7 0 0 1 1.7-1.7h2A5.6 5.6 0 0 0 22 11c0-5-4.5-9-10-9z"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
 </defs></svg>
 
 <a class="skip" href="#content" data-i18n="skip"></a>
@@ -67,7 +72,7 @@
    <button type="button" class="tab" data-v="budget"><svg class="i" aria-hidden="true"><use href="#i-euro"/></svg><span data-i18n="budget"></span></button>
    <button type="button" class="tab" data-v="checklist"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span data-i18n="checklist"></span></button>
   </nav>
-  <div class="tools"><span class="count" id="count"></span><button type="button" class="btn lang-btn" id="lang"></button><button type="button" class="btn icon-btn" id="theme"></button></div>
+  <div class="tools"><span class="count" id="count"></span><button type="button" class="btn settings-btn" id="openSettings" aria-haspopup="dialog" aria-controls="settings"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg><span class="lbl" data-i18n="settings"></span></button></div>
  </header>
  <nav class="crumbs" id="crumbs" data-i18n-aria="breadcrumbs"></nav>
 
@@ -134,6 +139,28 @@
  </main>
 </div>
 <div class="mbar" id="mbar" hidden><button type="button" class="mb" id="mprev" data-i18n-aria="prevStep"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button><div class="ml"><small id="mstep"></small><b id="mtitle"></b></div><button type="button" class="mb go" id="mnext" data-i18n-aria="nextStepAria"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button></div>
+<dialog class="settings" id="settings" aria-labelledby="settingsTitle">
+ <form method="dialog" class="settings-in">
+  <header class="settings-head"><h2 id="settingsTitle" data-i18n="settings"></h2><button type="submit" class="btn icon-btn" data-i18n-aria="close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></header>
+  <fieldset class="opt">
+   <legend><svg class="i" aria-hidden="true"><use href="#i-lang"/></svg><span data-i18n="languageLabel"></span></legend>
+   <label class="choice"><input type="radio" name="lang" value="pt"><span><b lang="pt-PT">Português</b><small lang="pt-PT">Portugal</small></span></label>
+   <label class="choice"><input type="radio" name="lang" value="en"><span><b lang="en">English</b><small lang="en">International</small></span></label>
+  </fieldset>
+  <fieldset class="opt">
+   <legend><svg class="i" aria-hidden="true"><use href="#i-palette"/></svg><span data-i18n="themeLabel"></span></legend>
+   <label class="choice"><input type="radio" name="theme" value="auto"><span><b><svg class="i" aria-hidden="true"><use href="#i-auto"/></svg><span data-i18n="themeAuto"></span></b><small data-i18n="themeAutoHint"></small></span></label>
+   <label class="choice"><input type="radio" name="theme" value="light"><span><b><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg><span data-i18n="themeLight"></span></b></span></label>
+   <label class="choice"><input type="radio" name="theme" value="dark"><span><b><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><span data-i18n="themeDark"></span></b></span></label>
+  </fieldset>
+  <fieldset class="opt" id="tripOpts" hidden>
+   <legend><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span data-i18n="tripData"></span></legend>
+   <p class="hint" data-i18n="resetHint"></p>
+   <button type="button" class="btn ghost" id="resetChecklist"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg><span data-i18n="resetChecklist"></span></button>
+  </fieldset>
+  <p class="build" id="buildInfo"></p>
+ </form>
+</dialog>
 <script>window.TRIPUFAS_BUILD="__BUILD__"; /* replaced with the commit id on deploy, so browsers never mix old and new files */</script>
 <script src="i18n.js?v=__BUILD__"></script>
 <script src="core.js?v=__BUILD__"></script>

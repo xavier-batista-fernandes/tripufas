@@ -3,7 +3,7 @@
 Our travel app, published on GitHub Pages:
 https://xavier-batista-fernandes.github.io/tripufas/
 
-A single static app (no build step). The code is shared by every trip; each trip is just a data file. The interface is available in European Portuguese and English (switch with the PT/EN button; the choice is remembered).
+A single static app (no build step). The code is shared by every trip; each trip is just a data file. The interface is available in European Portuguese and English. Language, theme (system, light, dark) and resetting the checklist are in Settings (gear button); choices are saved in the browser.
 
 | File | Purpose |
 | --- | --- |

@@ -201,6 +201,7 @@ const renderDay=()=>{
  draw();
 };
 const taskHTML=k=>`<div class="task${done[k.id]?' done':''}"><input type="checkbox" id="c-${k.id}" data-id="${k.id}"${done[k.id]?' checked':''}${k.fixed?' disabled':''}><div><label for="c-${k.id}">${esc(loc(k.t))}</label><p>${esc(loc(k.d))}</p>${(k.l||[]).length?`<p>${k.l.map(l=>`<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(loc(l[0]))} ↗</a>`).join(' · ')}</p>`:''}</div></div>`;
+Tripufas.onReset=()=>{Object.keys(done).forEach(k=>delete done[k]);allTasks.forEach(k=>{if(k.fixed)done[k.id]=true});store.set('done',done);render()};
 document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;done[id]=e.target.checked;store.set('done',done);render()});
 const step=dlt=>{const d=days[dayI];let s=stepI+dlt;
  if(s<0){if(dayI===0)return;dayI--;carPos=null;s=days[dayI].stops.length-1}
