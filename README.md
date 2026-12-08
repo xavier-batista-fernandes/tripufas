@@ -1,4 +1,4 @@
-# Viagens
+# Tripufas
 
 App das nossas viagens, publicada no GitHub Pages:
 https://xavier-batista-fernandes.github.io/trips/
