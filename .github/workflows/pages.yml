@@ -27,7 +27,7 @@ jobs:
           mkdir _site
           cp -r index.html core.js app.js styles.css assets viagens _site/
           for d in */; do
-            if [ -f "${d}index.html" ] && [ ! -e "_site/$d" ]; then cp -r "$d" _site/; fi
+            if [ "$d" != "_site/" ] && [ -f "${d}index.html" ] && [ ! -e "_site/$d" ]; then cp -r "$d" _site/; fi
           done
           touch _site/.nojekyll
           ls -R _site
