@@ -1,7 +1,7 @@
 # Tripufas
 
 App das nossas viagens, publicada no GitHub Pages:
-https://xavier-batista-fernandes.github.io/trips/
+https://xavier-batista-fernandes.github.io/tripufas/
 
 Cada viagem é uma pasta com uma app estática (sem build). A página inicial (`index.html`) lista as viagens a partir de `trips.js`.
 
@@ -15,7 +15,7 @@ Cada viagem é uma pasta com uma app estática (sem build). A página inicial (`
 2. Juntar uma entrada em `trips.js` com `slug` igual ao nome da pasta.
 3. Fazer push para `main`: o workflow `.github/workflows/pages.yml` publica o site.
 
-Usar sempre caminhos relativos (`styles.css`, `../`), porque o site vive em `/trips/`.
+Usar sempre caminhos relativos (`styles.css`, `../`), porque o site vive num subcaminho (`/tripufas/`).
 
 ## Ver no computador
 
