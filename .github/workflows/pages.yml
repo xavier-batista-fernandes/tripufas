@@ -25,7 +25,7 @@ jobs:
       - name: Preparar site
         run: |
           mkdir -p /tmp/site
-          cp index.html trips.js /tmp/site/
+          cp -r index.html trips.js assets /tmp/site/
           for d in */; do
             if [ -f "${d}index.html" ]; then cp -r "$d" /tmp/site/; fi
           done
