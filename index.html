@@ -92,38 +92,43 @@
    <div class="prog card"><div style="flex:1"><div style="display:flex;justify-content:space-between"><span data-i18n="progress"></span><span id="progn"></span></div><div class="bar"><i id="progb"></i></div></div></div>
   </aside>
 
-  <section class="centre card" id="centre" data-i18n-aria="dayPlan">
-   <div class="head">
-    <div><p class="crumb" id="crumb"></p><h1 id="title"></h1><p class="sub" id="subt"></p></div>
-    <div class="chips" id="chips"></div>
-   </div>
-   <details class="brief" id="brief" open></details>
-   <div class="stage" id="stage">
-    <div class="metrics" id="metrics"></div>
-    <div id="lmap" hidden></div>
-    <svg id="svg" role="img" data-i18n-aria="mapAria"></svg>
-    <div class="legend"><span><i style="background:var(--green)"></i><span data-i18n="now"></span></span><span><i style="background:var(--panel2)"></i><span data-i18n="upNext"></span></span><span><i style="background:var(--accent)"></i><span data-i18n="carToken"></span></span></div>
-    <div class="play"><button type="button" class="btn" id="replay"><svg class="i" aria-hidden="true"><use href="#i-replay"/></svg><span data-i18n="replay"></span></button><button type="button" class="btn" id="play"></button></div>
-   </div>
-   <div class="steps card"><h3><span data-i18n="onThisDay"></span><small id="stepn"></small></h3><div class="track" id="track"></div></div>
-  </section>
+  <section class="centre" id="centre" data-i18n-aria="dayPlan">
+   <header class="dayhead card">
+    <p class="crumb" id="crumb"></p>
+    <h1 id="title"></h1>
+    <p class="sub" id="subt"></p>
+    <ul class="metrics" id="metrics"></ul>
+   </header>
 
-  <aside class="right" id="right">
-   <div class="stepcard card">
-    <div class="sh" id="sh"></div>
-    <h2 class="stt" id="stt"></h2>
-    <p class="when" id="when"></p>
-    <p class="desc" id="desc"></p>
-    <div class="key" id="key"></div>
-    <div class="links" id="slinks"></div>
-    <div class="nav">
-     <button type="button" class="btn ghost" id="prev"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg><span data-i18n="prev"></span></button>
-     <button type="button" class="btn go" id="next"><span id="nextl"></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
+   <div class="split">
+    <div class="stage card" id="stage">
+     <div id="lmap" hidden></div>
+     <svg id="svg" role="img" data-i18n-aria="mapAria"></svg>
+     <div class="legend"><span><i style="background:var(--green)"></i><span data-i18n="now"></span></span><span><i style="background:var(--panel2)"></i><span data-i18n="upNext"></span></span><span><i style="background:var(--accent)"></i><span data-i18n="carToken"></span></span></div>
+     <div class="play"><button type="button" class="btn" id="replay"><svg class="i" aria-hidden="true"><use href="#i-replay"/></svg><span data-i18n="replay"></span></button><button type="button" class="btn" id="play"></button></div>
     </div>
-    <div class="kbd" id="kbd"></div>
+    <aside class="right" id="right">
+     <div class="stepcard card">
+      <div class="sh" id="sh"></div>
+      <h2 class="stt" id="stt"></h2>
+      <p class="when" id="when"></p>
+      <p class="desc" id="desc"></p>
+      <div class="key" id="key"></div>
+      <div class="links" id="slinks"></div>
+      <div class="nav">
+       <button type="button" class="btn ghost" id="prev"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg><span data-i18n="prev"></span></button>
+       <button type="button" class="btn go" id="next"><span id="nextl"></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
+      </div>
+      <div class="kbd" id="kbd"></div>
+     </div>
+    </aside>
    </div>
-   <div class="learn card" id="learn"></div>
-  </aside>
+
+   <div class="steps card"><h2><span data-i18n="onThisDay"></span><small id="stepn"></small></h2><div class="track" id="track"></div></div>
+
+   <details class="acc card brief" id="brief"></details>
+   <details class="acc card" id="learnAcc"><summary><span><svg class="i" aria-hidden="true"><use href="#i-boot"/></svg><span data-i18n="moreDay"></span></span><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="learn" id="learn"></div></details>
+  </section>
 
   <section class="page card" id="page" hidden></section>
  </main>

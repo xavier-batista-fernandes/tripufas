@@ -70,7 +70,7 @@ const makeProj=(W,H,focus)=>{const island=days[dayI].stage.outline||[];const ref
  const pts=(focus&&focus.length?focus:island.map(p=>[p[1],p[0]])).map(p=>raw(p[0],p[1]));const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
  let minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
  const mx=Math.max(38,(maxX-minX)*1.3),my=Math.max(17,(maxY-minY)*1.5),cx=(minX+maxX)/2,cy=(minY+maxY)/2;
- const mh=document.getElementById('metrics').offsetHeight,top=mh?mh+80:40,bot=70,pad=W<500?20:40;const k=Math.min((W-2*pad)/mx,(H-top-bot)/my);
+ const top=40,bot=70,pad=W<500?20:40;const k=Math.min((W-2*pad)/mx,(H-top-bot)/my);
  const ox=W/2-cx*k,oy=top+(H-top-bot)/2-cy*k;
  return (la,lo)=>{const r=raw(la,lo);return[ox+r[0]*k,oy+r[1]*k]}};
 const drawSvg=()=>{
@@ -88,7 +88,7 @@ const drawSvg=()=>{
   return `<g opacity="${st==='past'?.55:1}"><ellipse cx="${x}" cy="${y}" rx="7" ry="3.5" fill="var(--edge)" opacity=".25"/><line x1="${x}" y1="${y}" x2="${x}" y2="${y-h}" stroke="var(--edge)" stroke-width="2"/><circle cx="${x}" cy="${y-h}" r="${st==='cur'?13:10}" fill="${st==='cur'?'var(--green)':st==='past'?'var(--line)':'var(--panel2)'}" stroke="var(--edge)" stroke-width="2"/><text x="${x}" y="${y-h+4}" text-anchor="middle" font-size="${st==='cur'?13:11}" font-weight="800" fill="var(--ink)" style="stroke-width:0">${v.first+1}</text></g>`}).join('');
  const house=(x,y)=>`<g><path d="M${x-14},${y-8} L${x},${y-16} L${x+14},${y-8} L${x},${y} Z" fill="var(--peach)" stroke="var(--edge)" stroke-width="1.5"/><path d="M${x-14},${y-8} L${x-14},${y-26} L${x},${y-34} L${x},${y-16} Z" fill="var(--panel2)" stroke="var(--edge)" stroke-width="1.5"/><path d="M${x},${y-16} L${x},${y-34} L${x+14},${y-26} L${x+14},${y-8} Z" fill="var(--side)" stroke="var(--edge)" stroke-width="1.5"/><path d="M${x-16},${y-25} L${x},${y-44} L${x+16},${y-25} L${x},${y-33} Z" fill="var(--accent)" stroke="var(--edge)" stroke-width="1.5"/></g>`;
  const lt=loc(d.stops[stepI][1]);const label=lt.length>34?lt.slice(0,32)+'…':lt;
- const lw=label.length*7.3+36,lx=Math.min(Math.max(cur[0]-lw/2,10),W-lw-10),ly=Math.max(cur[1]-78,(document.getElementById('metrics').offsetHeight||60)+22);
+ const lw=label.length*7.3+36,lx=Math.min(Math.max(cur[0]-lw/2,10),W-lw-10),ly=Math.max(cur[1]-78,12);
  svg.innerHTML=`<path d="${path}" transform="translate(0 ${dep})" fill="var(--side)" stroke="var(--edge)" stroke-width="2" stroke-linejoin="round"/>
  <path d="${path}" fill="var(--land)" stroke="var(--edge)" stroke-width="2" stroke-linejoin="round"/>
  <path d="${routeD}" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 6" opacity=".7"/>
@@ -108,7 +108,7 @@ let carStep=0,carIdx=0,fitP=null;
 let tm=null,mapDay=-1,carLL=null,canim=null;
 const routes=store.get('routes',{});
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches)};
-const refit=()=>{if(!tm||!fitP)return;const mh=$('metrics').offsetHeight;tm.fit(fitP,{top:mh?mh+40:24,right:56,bottom:70,left:24})};
+const refit=()=>{if(!tm||!fitP)return;tm.fit(fitP,{top:56,right:56,bottom:70,left:24})};
 window.__onTheme=()=>{if(tm)tm.setDark(isDark())};
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(tm)tm.setDark(isDark())});
 const fallback=()=>{if(!useMap)return;useMap=false;if(tm)tm.remove();tm=null;$('lmap').hidden=true;svg.style.display='';carPos=null;drawSvg()};
@@ -161,7 +161,7 @@ const briefItems=d=>{const out=(d.booked||[]).map(l=>[l[0],l[1],loc(l[2]),loc(l[
   else if(x.bt)out.push(['soft','fork',v[0]+' · '+loc(v[1]),loc(x.bt)])});
  return out.concat((d.bookedAfter||[]).map(l=>[l[0],l[1],loc(l[2]),loc(l[3])]))};
 const renderBrief=d=>{const items=briefItems(d),n=items.filter(l=>l[0]==='todo').length;
- $('brief').innerHTML=`<summary><span>${ico('file')}${esc(t('brief'))}</span><small>${esc(n?t('nToBook',{n}):t('allSet'))}</small></summary><p class="brieft">${esc(loc(d.brief)||'')}</p><ul class="briefl">${items.map(l=>`<li class="${l[0]}"><span>${ico(l[1])}${esc(l[2])}</span><b>${esc(l[3])}</b></li>`).join('')}</ul>`};
+ $('brief').innerHTML=`<summary><span>${ico('file')}${esc(t('brief'))}</span><small class="${n?'todo':''}">${esc(n?t('nToBook',{n}):t('allSet'))}</small>${ico('chev').replace('class="i"','class="i chev"')}</summary><p class="brieft">${esc(loc(d.brief)||'')}</p><ul class="briefl">${items.map(l=>`<li class="${l[0]}"><span>${ico(l[1])}${esc(l[2])}</span><b>${esc(l[3])}</b></li>`).join('')}</ul>`};
 /* steps */
 const renderDay=()=>{
  const d=days[dayI],e=d.stops[stepI],x=e[5]||{};
@@ -170,10 +170,9 @@ const renderDay=()=>{
  renderBrief(d);
  $('subt').textContent=loc(d.sub)||'';
  const drv=d.stops.reduce((a,v)=>a+((v[5]||{}).drv||0),0),stops=d.stops.filter(v=>!['bf','co','ci','fly','spa','car'].includes(v[4])).length;
- $('chips').innerHTML=`<span class="chip a">${ico('clock')}${esc(d.stops[0][0])}</span><span class="chip b">${ico('car')}${fmtMin(drv)}</span><span class="chip c">${ico('pin')}${esc(t('stops',{n:stops}))}</span>`;
  const back=d.stops.slice(1).reverse().find(v=>v[4]==='car'&&v[3]===baseQuery(d));
  const met=[['clock',t('start'),d.stops[0][0]],['car',t('car'),fmtMin(drv)],['pin',t('stopsLabel'),String(stops)],['bed',loc(d.endLabel)||t('back'),d.endTime||(back?back[0]:'–')],['ticket',t('toBook'),String(pend(d))]];
- $('metrics').innerHTML=met.map(m=>`<div class="metric"><span>${ico(m[0])}${m[1]}</span><b>${esc(m[2])}</b></div>`).join('');
+ $('metrics').innerHTML=met.map(m=>`<li class="metric"><span>${ico(m[0])}${esc(m[1])}</span><b>${esc(m[2])}</b></li>`).join('');
  $('track').innerHTML=d.stops.map((v,j)=>`<button type="button" class="st${j<stepI?' past':''}" data-s="${j}" aria-current="${j===stepI}"><span class="c">${j+1}</span><span class="l">${esc(v[0])}</span><span class="l">${esc(KL[v[4]])}</span></button>`).join('');
  $('stepn').textContent=t('stepOf',{n:stepI+1,total:d.stops.length});
  const on=$('track').querySelector('[aria-current=true]');if(on){const tk=$('track');const a=tk.getBoundingClientRect(),b=on.getBoundingClientRect();tk.scrollLeft+=b.left-a.left-(a.width-b.width)/2}
@@ -198,6 +197,7 @@ const renderDay=()=>{
  const tr=d.trail;
  $('learn').innerHTML=(tr?`<h3>${esc(t('trail'))}</h3><div class="task"><span>${ico('boot')}</span><div><b>${esc(tr.c)} · ${esc(loc(tr.n))}</b><p>${esc(loc(tr.info))} · ${esc(tr.closed?t('trailClosed'):tr.inc?t('trailIn'):t('trailMaybe'))}</p><p>${esc(loc(tr.note))}</p><p><a href="${esc(tr.u)}" target="_blank" rel="noopener">${esc(t('trailLink'))} ↗</a></p></div></div>`:'')+
   (d.stops.some(v=>(v[5]||{}).b)?`<h3 style="margin-top:12px">${esc(t('forThisDay'))}</h3>`+d.stops.filter(v=>(v[5]||{}).b).map(v=>{const task=allTasks.find(k=>k.id===v[5].b);return task?taskHTML(task):''}).join(''):'');
+ $('learnAcc').hidden=!$('learn').innerHTML;
  draw();
 };
 const taskHTML=k=>`<div class="task${done[k.id]?' done':''}"><input type="checkbox" id="c-${k.id}" data-id="${k.id}"${done[k.id]?' checked':''}${k.fixed?' disabled':''}><div><label for="c-${k.id}">${esc(loc(k.t))}</label><p>${esc(loc(k.d))}</p>${(k.l||[]).length?`<p>${k.l.map(l=>`<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(loc(l[0]))} ↗</a>`).join(' · ')}</p>`:''}</div></div>`;
@@ -240,5 +240,6 @@ const render=()=>{
  const r=view==='itinerary';$('centre').hidden=!r;$('right').hidden=!r;$('page').hidden=r;$('mbar').hidden=!r;
  renderSide();if(r)renderDay();else{stop();renderPage()}
 };
+if(matchMedia('(min-width:861px)').matches)$('brief').open=true;
 seen[dayI+'-'+stepI]=1;stop();render();
 }

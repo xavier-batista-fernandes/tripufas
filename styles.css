@@ -249,3 +249,52 @@ main:focus{outline:none}
 @media(pointer:coarse){.btn,.fh,.file,.navf,.tab{min-height:44px}.crumbs a,.crumbs span{min-height:40px}.task input{width:22px;height:22px}}
 @media(max-width:600px){.crumbs{padding:4px 16px}.crumbs li:not(:last-child):not(:nth-last-child(2)){display:none}.crumbs li:nth-last-child(2)::before{display:none}.brand{min-height:44px}}
 .lang-btn{min-width:44px;padding:0 10px;font-weight:700;letter-spacing:.04em}
+
+/* ---------------------------------------------------------------
+   Itinerary layout v2: one scrolling column next to the day list.
+   Order: day header + stats, map | current step, step track, then
+   collapsible details (day summary, trail and tasks).
+   --------------------------------------------------------------- */
+.top{position:sticky;top:0;z-index:1300;background:var(--bg)}
+.main{grid-template-columns:300px minmax(0,1fr)}
+.side{top:76px;max-height:calc(100vh - 92px)}
+.centre{display:flex;flex-direction:column;gap:16px;padding:0;background:none;border:0;min-width:0}
+.page{grid-column:2}
+.dayhead{padding:20px 22px}
+.dayhead h1{margin:4px 0 4px}
+.metrics{position:static;list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;pointer-events:auto}
+.metric{min-width:0;background:var(--bg);border:1px solid var(--line)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:stretch}
+.split .right{position:static;grid-column:auto;display:flex;flex-direction:column;gap:16px}
+.split .stepcard{flex:1;min-height:0}
+.stage{height:clamp(440px,64vh,720px);border-color:var(--line)}
+.steps h2{display:flex;justify-content:space-between;font-size:12px;margin:0 0 10px}
+.steps h2 small{color:var(--muted);font-weight:400}
+
+/* collapsible sections */
+.acc{padding:0 18px}
+.acc>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:8px 0;cursor:pointer;list-style:none;font-size:12px;font-weight:700;letter-spacing:.02em}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary>span{display:inline-flex;gap:8px;align-items:center}
+.acc>summary small{margin-left:auto;font-weight:600;color:var(--muted)}
+.acc>summary small.todo{color:var(--ink);background:var(--peach);padding:2px 8px;border:1px solid var(--edge);border-radius:2px}
+.acc>summary .chev{width:16px;height:16px;transition:transform .15s}
+.acc[open]>summary .chev{transform:rotate(90deg)}
+.acc[open]>summary{border-bottom:1px solid var(--line)}
+.acc>summary:hover{color:var(--accent)}
+.brief{border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--panel)}
+.acc .learn{padding:14px 0}
+@media(prefers-reduced-motion:reduce){.acc>summary .chev{transition:none}}
+
+@media(max-width:1200px){.main{grid-template-columns:240px minmax(0,1fr)}.split{grid-template-columns:minmax(0,1fr) 320px}.split .right{grid-column:auto}.page{grid-column:2}}
+@media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}.stage{height:clamp(380px,56vh,560px)}.stepcard{min-height:0}}
+@media(max-width:860px){.top{position:static}.main{grid-template-columns:minmax(0,1fr)}.page,.split .right{grid-column:1}.side{position:static;max-height:none}.dayhead{padding:16px}}
+@media(max-width:600px){
+ .centre{gap:10px}
+ .dayhead{padding:14px}
+ .dayhead h1{font-size:20px}
+ .metrics{display:flex;flex-wrap:nowrap;overflow-x:auto;margin-top:12px;scrollbar-width:none;gap:6px}
+ .metric{flex:0 0 auto;padding:6px 10px}
+ .stage{height:min(50vh,420px)!important;min-height:280px}
+ .acc{padding:0 14px}
+}
