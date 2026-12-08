@@ -11,7 +11,8 @@
 <script>try{const t=localStorage.getItem("acores-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="../assets/tripmap.css">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -115,7 +116,8 @@
  </div>
 </div>
 <div class="mbar" id="mbar"><button type="button" class="mb" id="mprev" aria-label="Passo anterior"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button><div class="ml"><small id="mstep"></small><b id="mtitle"></b></div><button type="button" class="mb go" id="mnext" aria-label="Passo seguinte"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button></div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="../assets/tripmap.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>

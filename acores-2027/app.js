@@ -97,23 +97,20 @@ const drawSvg=()=>{
 const moveCar=to=>{const tok=$('carTok');if(!tok)return;const from=carPos||to;cancelAnimationFrame(anim);
  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;const t0=performance.now(),dur=reduce?0:900;
  const tick=t=>{const k=dur?Math.min(1,(t-t0)/dur):1,e=k<.5?2*k*k:1-((-2*k+2)**2)/2;const x=from[0]+(to[0]-from[0])*e,y=from[1]+(to[1]-from[1])*e;tok.setAttribute('transform',`translate(${x} ${y-4})`);carPos=[x,y];if(k<1)anim=requestAnimationFrame(tick)};anim=requestAnimationFrame(tick)};
-/* mapa real (Leaflet + OpenStreetMap/CARTO, rotas OSRM); se não carregar, fica a ilha desenhada */
-let useMap=typeof L!=='undefined';
-let carStep=0,carIdx=0,fitB=null;
-const refit=()=>{if(!lmap||!fitB)return;const mh=$('metrics').offsetHeight;lmap.fitBounds(fitB,{paddingTopLeft:[24,mh?mh+40:24],paddingBottomRight:[24,70],maxZoom:15,animate:false})};
-let lmap=null,tiles=null,routeL=null,pinL=null,carM=null,mapDay=-1,tileErr=0,tileOk=0,carLL=null,canim=null;
+/* mapa real (TripMap: MapLibre + CARTO + relevo, vista 3D, rotas OSRM); se não carregar, fica a ilha desenhada */
+let useMap=typeof TripMap!=='undefined'&&typeof maplibregl!=='undefined';
+let carStep=0,carIdx=0,fitP=null;
+let tm=null,mapDay=-1,carLL=null,canim=null;
 const routes=store.get('routes',{});
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches)};
-const setTiles=()=>{if(!lmap)return;if(tiles)lmap.removeLayer(tiles);
- const E='https://server.arcgisonline.com/ArcGIS/rest/services/',T='/MapServer/tile/{z}/{y}/{x}',at='Tiles © Esri — Esri, HERE, Garmin, © OpenStreetMap';const base=isDark()?L.tileLayer(E+'Canvas/World_Dark_Gray_Base'+T,{maxZoom:19,maxNativeZoom:16,attribution:at}):L.tileLayer(E+'World_Street_Map'+T,{maxZoom:19,attribution:at});tiles=L.layerGroup([base].concat(isDark()?[L.tileLayer(E+'Canvas/World_Dark_Gray_Reference'+T,{maxZoom:19,maxNativeZoom:16})]:[])).addTo(lmap);
- base.on('tileerror',()=>{tileErr++;if(tileErr>3&&!tileOk)fallback()});base.on('tileload',()=>{tileOk++})};
-window.__onTheme=setTiles;
-const fallback=()=>{if(!useMap)return;useMap=false;try{lmap.remove()}catch(e){}lmap=null;$('lmap').hidden=true;svg.style.display='';carPos=null;drawSvg()};
+const refit=()=>{if(!tm||!fitP)return;const mh=$('metrics').offsetHeight;tm.fit(fitP,{top:mh?mh+40:24,right:56,bottom:70,left:24})};
+window.__onTheme=()=>{if(tm)tm.setDark(isDark())};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(tm)tm.setDark(isDark())});
+const fallback=()=>{if(!useMap)return;useMap=false;if(tm)tm.remove();tm=null;$('lmap').hidden=true;svg.style.display='';carPos=null;drawSvg()};
 const initMap=()=>{const el=$('lmap');el.hidden=false;svg.style.display='none';
- try{lmap=L.map(el,{zoomControl:false,attributionControl:true,maxZoom:19});L.control.zoom({position:'topright'}).addTo(lmap);setTiles();routeL=L.layerGroup().addTo(lmap);pinL=L.layerGroup().addTo(lmap)}catch(e){fallback()}};
-const accent=()=>getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#e08a35';
-const loadRoute=(i,pts)=>{const d=days[i];const seq=pts.filter((p,k)=>!k||p.join()!==pts[k-1].join());
- const drawLine=(ll,real)=>{if(i!==dayI||!routeL)return;routeL.clearLayers();L.polyline(ll,{color:isDark()?'#eba25a':'#e08a35',weight:real?4:3,opacity:.85,dashArray:real?null:'6 8'}).addTo(routeL)};
+ try{tm=new TripMap(el,{dark:isDark(),onFail:fallback})}catch(e){fallback()}};
+const loadRoute=(i,pts)=>{const seq=pts.filter((p,k)=>!k||p.join()!==pts[k-1].join());
+ const drawLine=(ll,real)=>{if(i!==dayI||!tm)return;tm.setRoute(ll,real)};
  if(routes[i]){drawLine(routes[i],true);return}
  drawLine(seq,false);
  if(seq.length<2)return;
@@ -125,35 +122,32 @@ const pathAlong=(r,from,to,s0,s1)=>{if(from===to||(from[0]===to[0]&&from[1]===to
  const n=r.length-1;let a=Math.min(carIdx,n);if((r[a][0]-from[0])**2+(r[a][1]-from[1])**2>4e-6)a=near(r,from,0,n);
  let b=s1>=s0?near(r,to,a,n):near(r,to,0,a);carIdx=b;
  const seg=s1>=s0?r.slice(a,b+1):r.slice(b,a+1).reverse();return[from].concat(seg,[to])};
-const pinIcon=(n,st)=>L.divIcon({className:'lpin '+st,html:'<span>'+n+'</span>',iconSize:[26,26],iconAnchor:[13,13]});
-const drawMap=()=>{if(!lmap)initMap();if(!useMap||!lmap)return;
+const drawMap=()=>{if(!tm)initMap();if(!useMap||!tm)return;
  const d=days[dayI],base=P['Mercure Ponta Delgada Azores'];
  const pts=d.s.map((v,j)=>coordOf(d,j));
- lmap.invalidateSize();
+ tm.resize();
  if(mapDay!==dayI){mapDay=dayI;carLL=null;carIdx=0;
-  fitB=L.latLngBounds(pts.concat([base]));refit();
+  fitP=pts.concat([base]);refit();
   loadRoute(dayI,pts)}
- pinL.clearLayers();
  const seen=new Map();d.s.forEach((e,j)=>{const c=P[e[3]];if(!c)return;const k=c.join();if(!seen.has(k))seen.set(k,{c,j,first:j});else seen.get(k).j=j});
- L.marker(base,{icon:L.divIcon({className:'lpin home',html:'<svg class="i"><use href="#i-bed"/></svg>',iconSize:[30,30],iconAnchor:[15,15]}),keyboard:false,zIndexOffset:500}).bindTooltip('Mercure (base)',{direction:'top',offset:[0,-14]}).addTo(pinL);
+ const pins=[{at:base,cls:'home',html:'<svg class="i"><use href="#i-bed"/></svg>',label:'Mercure (base)',z:500}];
  [...seen.values()].forEach(v=>{if(v.c===base)return;const st=v.first<=stepI&&v.j>=stepI?'cur':v.j<stepI?'past':'next';
-  const m=L.marker(v.c,{icon:pinIcon(v.first+1,st),keyboard:false,zIndexOffset:st==='cur'?1000:0}).addTo(pinL);
-  m.on('click',()=>{stop();stepI=v.first;save();render()});
-  m.bindTooltip(d.s[v.first][1],{direction:'top',offset:[0,-14],permanent:st==='cur',className:st==='cur'?'ltip cur':'ltip'})});
+  pins.push({at:v.c,cls:st,html:String(v.first+1),label:d.s[v.first][1],open:st==='cur',z:st==='cur'?1000:1,onClick:()=>{stop();stepI=v.first;save();render()}})});
+ tm.setPins(pins);
  const cur=pts[stepI];
- if(!carM)carM=L.marker(cur,{icon:L.divIcon({className:'lcar',iconSize:[18,18],iconAnchor:[9,9]}),interactive:false,zIndexOffset:900}).addTo(lmap);
+ tm.setCar(carLL||cur);
  const from=carLL||cur,prevStep=carStep;carLL=cur;carStep=stepI;cancelAnimationFrame(canim);
  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const path=pathAlong(routes[dayI],from,cur,prevStep,stepI);
  const cum=[0];for(let q=1;q<path.length;q++)cum.push(cum[q-1]+Math.hypot(path[q][0]-path[q-1][0],(path[q][1]-path[q-1][1])*.79));
  const tot=cum[cum.length-1],t0=performance.now(),dur=reduce||!tot?0:Math.min(2300,Math.max(700,tot*9000));
  const at=dd=>{let q=1;while(q<cum.length-1&&cum[q]<dd)q++;const a=path[q-1],b=path[q],seg=cum[q]-cum[q-1]||1,f=Math.max(0,Math.min(1,(dd-cum[q-1])/seg));return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]};
- const tick=t=>{const k=dur?Math.min(1,(t-t0)/dur):1,e=k<.5?2*k*k:1-((-2*k+2)**2)/2;const ll=path.length>1?at(e*tot):cur;carM.setLatLng(ll);
-  if(dur&&!lmap.getBounds().pad(-.1).contains(ll))lmap.panTo(ll,{animate:false});if(k<1)canim=requestAnimationFrame(tick)};canim=requestAnimationFrame(tick);
- if(!lmap.getBounds().pad(-.15).contains(cur))lmap.panTo(cur,{animate:!reduce});
+ const tick=t=>{const k=dur?Math.min(1,(t-t0)/dur):1,e=k<.5?2*k*k:1-((-2*k+2)**2)/2;const ll=path.length>1?at(e*tot):cur;tm.setCar(ll);
+  if(dur&&!tm.contains(ll,.1))tm.panTo(ll,false);if(k<1)canim=requestAnimationFrame(tick)};canim=requestAnimationFrame(tick);
+ if(!tm.contains(cur,.15))tm.panTo(cur,!reduce);
 };
 const draw=()=>useMap?drawMap():drawSvg();
-const ro=new ResizeObserver(()=>{carPos=null;if(useMap&&lmap){lmap.invalidateSize();refit()}else drawSvg()});ro.observe($('stage'));
+const ro=new ResizeObserver(()=>{carPos=null;if(useMap&&tm){tm.resize();refit()}else drawSvg()});ro.observe($('stage'));
 
 
 /* resumo do dia: o que está reservado e o que falta */

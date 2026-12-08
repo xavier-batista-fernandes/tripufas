@@ -1,0 +1,19 @@
+/* Tripufas: mapa partilhado (ver tripmap.js). Usa as variáveis de cor da viagem, com valores por omissão. */
+.maplibregl-map{font-family:"JetBrains Mono",ui-monospace,monospace}
+.tm-pin{position:relative;width:0;height:0}
+.tm-dot{position:absolute;left:-13px;top:-13px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--edge,#1b1b1a);background:var(--panel2,#fff);color:var(--ink,#1b1b1a);font:700 11px "JetBrains Mono",monospace;box-shadow:0 2px 0 var(--edge,#1b1b1a)}
+.tm-pin.cur .tm-dot{background:var(--green,#dcefc4);box-shadow:0 0 0 4px color-mix(in srgb,var(--green,#dcefc4) 55%,transparent),0 2px 0 var(--edge,#1b1b1a)}
+.tm-pin.past .tm-dot{background:var(--line,#e4e4e0);opacity:.8}
+.tm-pin.home .tm-dot{left:-15px;top:-15px;width:30px;height:30px;border-radius:2px;background:var(--peach,#fde0c6)}
+.tm-pin.home .tm-dot .i{width:16px;height:16px}
+.tm-label{position:absolute;left:0;bottom:18px;transform:translateX(-50%);display:none;white-space:nowrap;padding:3px 7px;font:600 12px "JetBrains Mono",monospace;color:var(--ink,#1b1b1a);background:var(--panel2,#fff);border:1px solid var(--edge,#1b1b1a);border-radius:2px;pointer-events:none}
+.tm-pin.home .tm-label{bottom:20px}
+.tm-pin:hover .tm-label,.tm-pin.open .tm-label{display:block}
+.tm-pin:hover{z-index:2000!important}
+.tm-car{width:18px;height:18px;border-radius:50%;background:var(--accent,#e08a35);border:2px solid var(--edge,#1b1b1a);box-shadow:0 2px 0 var(--edge,#1b1b1a);pointer-events:none}
+.maplibregl-ctrl-group{border-radius:2px!important;border:1.5px solid var(--edge,#1b1b1a);box-shadow:none!important;background:var(--panel2,#fff)!important}
+.maplibregl-ctrl-group button+button{border-top:1px solid var(--line,#e4e4e0)!important}
+:root[data-theme=dark] .maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:invert(1)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:invert(1)}}
+.tm-3d button{width:auto!important;min-width:29px;padding:0 6px!important;font:800 11px "JetBrains Mono",monospace;color:var(--ink,#1b1b1a)}
+.maplibregl-ctrl-attrib{font-size:10px}
