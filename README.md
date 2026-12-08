@@ -7,7 +7,7 @@ Cada viagem é uma pasta com uma app estática (sem build). A página inicial (`
 
 | Viagem | Pasta |
 | --- | --- |
-| Volta a São Miguel, Açores, 20–27 fev 2027 | [`acores-2027/`](acores-2027/) |
+| Açores, Portugal 2027 (São Miguel, 20–27 fev) | [`acores-2027/`](acores-2027/) |
 
 ## Acrescentar uma viagem
 
