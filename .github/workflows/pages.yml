@@ -24,12 +24,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Preparar site
         run: |
-          mkdir _site
-          cp index.html trips.js _site/
+          mkdir -p /tmp/site
+          cp index.html trips.js /tmp/site/
           for d in */; do
-            [ -f "$d/index.html" ] && cp -r "$d" _site/
+            if [ -f "${d}index.html" ]; then cp -r "$d" /tmp/site/; fi
           done
-          touch _site/.nojekyll
+          touch /tmp/site/.nojekyll
+          mv /tmp/site _site
+          ls -R _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
