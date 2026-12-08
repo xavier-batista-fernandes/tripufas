@@ -77,8 +77,8 @@ const openTrip=slug=>loadScript('trips/'+slug+'.js').then(()=>{
  $('nres').textContent=trip.bookings?t('booked',{n:trip.bookings.tiles.length}):'';
  $('nppl').textContent=trip.people?t('people',{n:trip.people.length}):'';
  $('tabs').hidden=false;show('tripui');
- loadCss('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
- return loadScript('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js').catch(()=>{}).then(()=>loadScript('app.js'));
+ loadCss('https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css');loadCss('assets/tripmap.css');
+ return loadScript('https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js').then(()=>loadScript('assets/tripmap.js')).catch(()=>{}).then(()=>loadScript('app.js'));
 });
 
 const params=new URLSearchParams(location.search);
