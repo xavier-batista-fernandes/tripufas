@@ -1,42 +1,45 @@
 # Tripufas
 
-App das nossas viagens, publicada no GitHub Pages:
+Our travel app, published on GitHub Pages:
 https://xavier-batista-fernandes.github.io/tripufas/
 
-Uma só app estática (sem build). O código é comum a todas as viagens; cada viagem é só um ficheiro de dados.
+A single static app (no build step). The code is shared by every trip; each trip is just a data file. The interface is available in European Portuguese and English (switch with the PT/EN button; the choice is remembered).
 
-| Ficheiro | O que é |
+| File | Purpose |
 | --- | --- |
-| `index.html` | Estrutura da app: cabeçalho, breadcrumbs, lista de viagens e o ecrã de uma viagem |
-| `core.js` | Arranque: tema, breadcrumbs, lista de viagens e carregamento de `?v=<nome>` |
-| `app.js` | Motor de uma viagem: dias, passos, mapa, reservas, orçamento e checklist |
-| `styles.css` | Estilo (tema claro e escuro) |
-| `viagens/index.js` | Lista das viagens |
-| `viagens/<nome>.js` | Dados de uma viagem |
-| `assets/` | Logotipo e ícones |
+| `index.html` | Markup: header, breadcrumbs, trip list and the trip screen |
+| `i18n.js` | Interface strings in Portuguese (`pt`) and English (`en`), language detection and switch |
+| `core.js` | Bootstrap: theme, language button, breadcrumbs, trip list, loading `?trip=<name>` |
+| `app.js` | Trip engine: days, steps, map, bookings, budget and checklist |
+| `styles.css` | Styles (light and dark theme) |
+| `trips/index.js` | List of trips |
+| `trips/<name>.js` | Data for one trip |
+| `assets/` | Logo and icons |
 
-## Endereços
+## Addresses
 
-- Lista de viagens: `/tripufas/`
-- Uma viagem: `/tripufas/?v=acores-2027` (secções: `#roteiro`, `#reservas`, `#orcamento`, `#checklist`)
-- `/tripufas/acores-2027/` redireciona para o endereço novo.
+- Trip list: `/tripufas/`
+- One trip: `/tripufas/?trip=acores-2027`, with sections `#itinerary`, `#bookings`, `#budget`, `#checklist`
+- Old addresses keep working: `/tripufas/acores-2027/`, `?v=acores-2027` and the Portuguese section names (`#roteiro`, `#reservas`, `#orcamento`).
 
-## Acrescentar uma viagem
+## Adding a trip
 
-1. Copiar `viagens/acores-2027.js` para `viagens/<nome>.js` e mudar os dados: `slug` (igual ao nome do ficheiro), `title`, `start`, `end`, `people`, `countries` e `etapas`.
-2. Cada etapa é um sítio (`nome`, `pais`, `regiao`, `cidade`), com a base onde se dorme (`base.q` tem de existir em `places`) e a lista de dias (`dias`), cada um com as suas paragens (`s`).
-3. Juntar o nome em `viagens/index.js`.
-4. Fazer push para `main`: o workflow `.github/workflows/pages.yml` publica o site.
+1. Copy `trips/acores-2027.js` to `trips/<name>.js` and change the data: `slug` (same as the file name), `title`, `start`, `end`, `people`, `countries` (ISO codes such as `PT`) and `stages`.
+2. Each stage is one place (`name`, `country`, `region`, `city`) with the base where you sleep (`base.query` must be a key of `places`) and its `days`, each with its `stops`. The format of a stop is documented at the top of the data file.
+3. Add the name to `trips/index.js`.
+4. Push to `main`: the workflow in `.github/workflows/pages.yml` publishes the site.
 
-Usar sempre caminhos relativos, porque o site vive num subcaminho (`/tripufas/`).
+Any text shown in the app can be a plain string (Portuguese) or an object with both languages: `{pt: 'Voo', en: 'Flight'}`. Interface strings live in `i18n.js`.
 
-## Ver no computador
+Always use relative paths: the site is served from a sub-path (`/tripufas/`).
+
+## Running locally
 
 ```sh
 python3 -m http.server 8000
-# abrir http://localhost:8000
+# open http://localhost:8000
 ```
 
-## Privacidade
+## Privacy
 
-O repositório é público e o site também. Não pôr aqui números de confirmação, NIF, moradas, dados de cartões nem documentos.
+The repository and the site are public. Never commit booking confirmation numbers, tax numbers, addresses, card details or documents.

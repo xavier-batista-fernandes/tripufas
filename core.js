@@ -1,77 +1,90 @@
-/* Tripufas · arranque: tema, breadcrumbs, lista de viagens e carregamento de uma viagem (?v=<nome>) */
-window.Tripufas={list:[],trips:{},add(t){this.trips[t.slug]=t}};
+/* Tripufas bootstrap: theme, language, breadcrumbs, trip list and loading one trip (?trip=<name>) */
+window.Tripufas={list:[],trips:{},add(trip){this.trips[trip.slug]=trip}};
 (()=>{
+const {t,loc,locale}=I18N;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ico=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const today=()=>new Date().toISOString().slice(0,10);
+I18N.apply();
 
-/* tema (partilhado por todas as páginas) */
-const tbtn=$('theme');let theme='auto';try{theme=localStorage.getItem('acores-theme')||'auto'}catch(e){}
-const NAMES={auto:'automático',light:'claro',dark:'escuro'};
-const setT=t=>{if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;
- tbtn.innerHTML=ico(t==='dark'?'moon':t==='light'?'sun':'auto');tbtn.title='Tema: '+NAMES[t];tbtn.setAttribute('aria-label','Tema '+NAMES[t]+'. Mudar tema');
- try{localStorage.setItem('acores-theme',t)}catch(e){}if(window.__onTheme)window.__onTheme()};
-setT(theme);tbtn.addEventListener('click',()=>{theme=({auto:'light',light:'dark',dark:'auto'})[theme];setT(theme)});
+/* theme, shared by every page (the storage key comes from the first version of the app) */
+const THEME_KEY='acores-theme';
+const themeBtn=$('theme');let theme='auto';try{theme=localStorage.getItem(THEME_KEY)||'auto'}catch(e){}
+const setTheme=v=>{if(v==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=v;
+ themeBtn.innerHTML=ico(v==='dark'?'moon':v==='light'?'sun':'auto');themeBtn.title=t('themeTitle',{name:t(v)});themeBtn.setAttribute('aria-label',t('theme',{name:t(v)}));
+ try{localStorage.setItem(THEME_KEY,v)}catch(e){}if(window.__onTheme)window.__onTheme()};
+setTheme(theme);themeBtn.addEventListener('click',()=>{theme=({auto:'light',light:'dark',dark:'auto'})[theme];setTheme(theme)});
 
-/* breadcrumbs: [{t,h}], o último é a página atual */
+/* language switch */
+const langBtn=$('lang');langBtn.textContent=t('langShort');langBtn.setAttribute('aria-label',t('language'));langBtn.title=t('language');
+langBtn.addEventListener('click',()=>I18N.setLang(I18N.other));
+
+/* breadcrumbs: [{text, href, icon}], the last item is the current page */
 Tripufas.crumbs=items=>{$('crumbs').innerHTML='<ol>'+items.map((it,i)=>i<items.length-1
- ?`<li><a href="${esc(it.h)}">${it.i?ico(it.i):''}${esc(it.t)}</a></li>`
- :`<li><span aria-current="page">${it.i?ico(it.i):''}${esc(it.t)}</span></li>`).join('')+'</ol>'};
+ ?`<li><a href="${esc(it.href)}">${it.icon?ico(it.icon):''}${esc(it.text)}</a></li>`
+ :`<li><span aria-current="page">${it.icon?ico(it.icon):''}${esc(it.text)}</span></li>`).join('')+'</ol>'};
 
-const range=(a,b)=>{const [y1,m1,d1]=a.split('-').map(Number),[y2,m2,d2]=b.split('-').map(Number);
- return m1===m2&&y1===y2?`${d1}–${d2} ${MES[m2-1]} ${y2}`:y1===y2?`${d1} ${MES[m1-1]} – ${d2} ${MES[m2-1]} ${y2}`:`${d1} ${MES[m1-1]} ${y1} – ${d2} ${MES[m2-1]} ${y2}`};
-const nDays=t=>Math.round((Date.parse(t.end)-Date.parse(t.start))/864e5)+1;
-const state=t=>today()>t.end?'past':today()>=t.start?'now':'soon';
-Tripufas.range=range;
+/* date helpers (ISO yyyy-mm-dd in, localised text out) */
+const parts=iso=>{const [y,m,d]=iso.split('-').map(Number);return{y,m,d,wd:new Date(Date.UTC(y,m-1,d)).getUTCDay()}};
+const range=(a,b)=>{const A=parts(a),B=parts(b),M=t('months');
+ return A.y!==B.y?`${A.d} ${M[A.m-1]} ${A.y} – ${B.d} ${M[B.m-1]} ${B.y}`:A.m!==B.m?`${A.d} ${M[A.m-1]} – ${B.d} ${M[B.m-1]} ${B.y}`:`${A.d}–${B.d} ${M[B.m-1]} ${B.y}`};
+const dayTag=iso=>{const p=parts(iso);return t('weekdays')[p.wd]+' '+p.d};
+const longDate=iso=>{const p=parts(iso);return t('longDate',{wd:t('weekdays')[p.wd],d:p.d,month:t('monthsLong')[p.m-1]})};
+const country=code=>{try{return new Intl.DisplayNames([locale],{type:'region'}).of(code)}catch(e){return code}};
+const dayCount=trip=>Math.round((Date.parse(trip.end)-Date.parse(trip.start))/864e5)+1;
+const status=trip=>today()>trip.end?'past':today()>=trip.start?'now':'soon';
+Object.assign(Tripufas,{range,dayTag,longDate,country,esc,ico});
 
-const load=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.body.appendChild(s)});
-const css=href=>{const l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.appendChild(l)};
+const loadScript=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.body.appendChild(s)});
+const loadCss=href=>{const l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.appendChild(l)};
 const show=id=>{$(id).hidden=false;document.querySelector('.skip').href='#'+id};
 
-/* página inicial */
-const home=(msg)=>{
- show('home');Tripufas.crumbs([{t:'Viagens',i:'globe'}]);
+/* home: list of trips */
+const renderHome=msg=>{
+ show('home');Tripufas.crumbs([{text:t('trips'),icon:'globe'}]);
  if(msg)$('homeLead').textContent=msg;
  const trips=Tripufas.list.map(s=>Tripufas.trips[s]).filter(Boolean).sort((a,b)=>a.start.localeCompare(b.start));
- const card=t=>{const s=state(t),left=Math.round((Date.parse(t.start)-Date.parse(today()))/864e5);
-  const lab={soon:left>0?`Faltam ${left} dias`:'Próxima',now:'A decorrer',past:'Feita'}[s];
-  const places=[...new Set(t.etapas.map(e=>e.nome))];
-  return `<li><a class="trip" href="?v=${encodeURIComponent(t.slug)}">
-  <span class="tag ${s}">${esc(lab)}</span>
-  <h3>${esc(t.title)}</h3>
-  <ul class="meta" aria-label="Detalhes">
-   <li class="tag">${ico('cal')}${esc(range(t.start,t.end))} · ${nDays(t)} dias</li>
-   ${[...new Set(t.countries||t.etapas.map(e=>e.pais))].map(c=>`<li class="tag country">${ico('flag')}${esc(c)}</li>`).join('')}
+ const card=trip=>{const st=status(trip),left=Math.round((Date.parse(trip.start)-Date.parse(today()))/864e5);
+  const badge={soon:left>0?t('daysLeft',{n:left}):t('nextTrip'),now:t('ongoing'),past:t('done')}[st];
+  const places=[...new Set(trip.stages.map(s=>loc(s.name)))];
+  const countries=[...new Set(trip.countries||trip.stages.map(s=>s.country))];
+  return `<li><a class="trip" href="?trip=${encodeURIComponent(trip.slug)}">
+  <span class="tag ${st}">${esc(badge)}</span>
+  <h3>${esc(loc(trip.title))}</h3>
+  <ul class="meta" aria-label="${esc(t('details'))}">
+   <li class="tag">${ico('cal')}${esc(range(trip.start,trip.end))} · ${esc(t('days',{n:dayCount(trip)}))}</li>
+   ${countries.map(c=>`<li class="tag country">${ico('flag')}${esc(country(c))}</li>`).join('')}
    <li class="tag">${ico('pin')}${esc(places.join(', '))}</li>
-   ${t.people&&t.people.length?`<li class="tag">${ico('users')}${esc(t.people.join(' e '))}</li>`:''}
+   ${trip.people&&trip.people.length?`<li class="tag">${ico('users')}${esc(trip.people.join(t('and')))}</li>`:''}
   </ul>
-  ${t.summary?`<p>${esc(t.summary)}</p>`:''}
-  <span class="go">Abrir viagem ${ico('right')}</span></a></li>`};
- const up=trips.filter(t=>state(t)!=='past'),past=trips.filter(t=>state(t)==='past').reverse();
+  ${trip.summary?`<p>${esc(loc(trip.summary))}</p>`:''}
+  <span class="go">${esc(t('openTrip'))} ${ico('right')}</span></a></li>`};
+ const upcoming=trips.filter(x=>status(x)!=='past'),past=trips.filter(x=>status(x)==='past').reverse();
  let h='';
- if(up.length)h+=`<section aria-labelledby="h-up"><h2 id="h-up">Próximas</h2><ul class="trips">${up.map(card).join('')}</ul></section>`;
- if(past.length)h+=`<section aria-labelledby="h-past"><h2 id="h-past">Feitas</h2><ul class="trips">${past.map(card).join('')}</ul></section>`;
- $('tripList').innerHTML=h||'<p class="lead">Ainda não há viagens.</p>';
+ if(upcoming.length)h+=`<section aria-labelledby="h-up"><h2 id="h-up">${esc(t('upcoming'))}</h2><ul class="trips">${upcoming.map(card).join('')}</ul></section>`;
+ if(past.length)h+=`<section aria-labelledby="h-past"><h2 id="h-past">${esc(t('past'))}</h2><ul class="trips">${past.map(card).join('')}</ul></section>`;
+ $('tripList').innerHTML=h||`<p class="lead">${esc(t('noTrips'))}</p>`;
 };
 
-/* abrir uma viagem */
-const openTrip=slug=>load('viagens/'+slug+'.js').then(()=>{
- const t=Tripufas.trips[slug];if(!t)throw 0;
- window.TRIP=t;document.title=t.title+' · Tripufas';
- $('tdates').textContent=range(t.start,t.end);
- const b=t.etapas[0].base;$('tbase').textContent=t.etapas.length>1?t.etapas.length+' etapas':'Base: '+b.n+(b.nights?', '+b.nights+' noites':'');
- $('nres').textContent=t.bookings?t.bookings.tiles.length+' marcadas':'';
- $('nppl').textContent=t.people?t.people.length+' pessoas':'';
+/* open one trip */
+const openTrip=slug=>loadScript('trips/'+slug+'.js').then(()=>{
+ const trip=Tripufas.trips[slug];if(!trip)throw new Error('missing trip');
+ window.TRIP=trip;document.title=loc(trip.title)+' · Tripufas';
+ $('tdates').textContent=range(trip.start,trip.end);
+ const base=trip.stages[0].base;
+ $('tbase').textContent=trip.stages.length>1?t('stages',{n:trip.stages.length}):base.nights?t('baseNights',{name:base.name,n:base.nights}):t('base',{name:base.name});
+ $('nres').textContent=trip.bookings?t('booked',{n:trip.bookings.tiles.length}):'';
+ $('nppl').textContent=trip.people?t('people',{n:trip.people.length}):'';
  $('tabs').hidden=false;show('tripui');
- css('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
- return load('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js').catch(()=>{}).then(()=>load('app.js'));
+ loadCss('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
+ return loadScript('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js').catch(()=>{}).then(()=>loadScript('app.js'));
 });
 
-const slug=new URLSearchParams(location.search).get('v');
-load('viagens/index.js').then(()=>{
+const params=new URLSearchParams(location.search);
+const slug=params.get('trip')||params.get('v'); /* ?v= was the first address format */
+loadScript('trips/index.js').then(()=>{
  if(slug&&Tripufas.list.includes(slug))return openTrip(slug);
- return Promise.all(Tripufas.list.map(s=>load('viagens/'+s+'.js').catch(()=>{}))).then(()=>home(slug?'Não encontrei essa viagem. Escolhe uma da lista.':''));
-}).catch(()=>{show('home');$('homeLead').textContent='Não foi possível carregar as viagens. Tenta recarregar a página.'});
+ return Promise.all(Tripufas.list.map(s=>loadScript('trips/'+s+'.js').catch(()=>{}))).then(()=>renderHome(slug?t('tripNotFound'):''));
+}).catch(()=>{show('home');$('homeLead').textContent=t('loadError')});
 })();

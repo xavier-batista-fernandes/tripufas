@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Tripufas</title>
-<meta name="description" content="Tripufas: as nossas viagens, dia a dia.">
+<meta name="description" content="Tripufas: our trips, day by day.">
 <meta name="theme-color" content="#f4f4f2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
@@ -57,55 +57,55 @@
 <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 0 1 1-1h12l-2 4 2 4H5"/></symbol>
 </defs></svg>
 
-<a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+<a class="skip" href="#content" data-i18n="skip"></a>
 <div class="app">
  <header class="top">
-  <a class="brand" href="./" aria-label="Tripufas, página inicial"><img src="assets/logo.svg" alt="" width="28" height="28"><span>Trip<mark>ufas</mark></span></a>
-  <nav class="tabs" id="tabs" aria-label="Secções da viagem" hidden>
-   <button type="button" class="tab" data-v="roteiro"><svg class="i" aria-hidden="true"><use href="#i-map"/></svg>Roteiro</button>
-   <button type="button" class="tab" data-v="reservas"><svg class="i" aria-hidden="true"><use href="#i-ticket"/></svg>Reservas</button>
-   <button type="button" class="tab" data-v="orcamento"><svg class="i" aria-hidden="true"><use href="#i-euro"/></svg>Orçamento</button>
-   <button type="button" class="tab" data-v="checklist"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg>Checklist</button>
+  <a class="brand" href="./" data-i18n-aria="home"><img src="assets/logo.svg" alt="" width="28" height="28"><span>Trip<mark>ufas</mark></span></a>
+  <nav class="tabs" id="tabs" data-i18n-aria="sections" hidden>
+   <button type="button" class="tab" data-v="itinerary"><svg class="i" aria-hidden="true"><use href="#i-map"/></svg><span data-i18n="itinerary"></span></button>
+   <button type="button" class="tab" data-v="bookings"><svg class="i" aria-hidden="true"><use href="#i-ticket"/></svg><span data-i18n="bookings"></span></button>
+   <button type="button" class="tab" data-v="budget"><svg class="i" aria-hidden="true"><use href="#i-euro"/></svg><span data-i18n="budget"></span></button>
+   <button type="button" class="tab" data-v="checklist"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span data-i18n="checklist"></span></button>
   </nav>
-  <div class="tools"><span class="count" id="count"></span><button type="button" class="btn icon-btn" id="theme" aria-label="Mudar tema"></button></div>
+  <div class="tools"><span class="count" id="count"></span><button type="button" class="btn lang-btn" id="lang"></button><button type="button" class="btn icon-btn" id="theme"></button></div>
  </header>
- <nav class="crumbs" id="crumbs" aria-label="Estás aqui"></nav>
+ <nav class="crumbs" id="crumbs" data-i18n-aria="breadcrumbs"></nav>
 
  <main class="home" id="home" hidden tabindex="-1">
-  <h1>As nossas viagens</h1>
-  <p class="lead" id="homeLead">Escolhe uma viagem para abrir o roteiro.</p>
+  <h1 data-i18n="homeTitle"></h1>
+  <p class="lead" id="homeLead" data-i18n="homeLead"></p>
   <div id="tripList"></div>
  </main>
 
  <main class="main" id="tripui" hidden tabindex="-1">
-  <aside class="side card" aria-label="Viagem">
+  <aside class="side card" data-i18n-aria="trip">
    <div class="tree">
-    <h2><span style="display:flex;gap:10px;align-items:center"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg>Viagem</span><small id="tdates"></small></h2>
+    <h2><span style="display:flex;gap:10px;align-items:center"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg><span data-i18n="trip"></span></span><small id="tdates"></small></h2>
     <p class="base"><svg class="i" aria-hidden="true"><use href="#i-bed"/></svg><span id="tbase"></span></p>
     <div class="days" id="dlist"></div>
     <div class="navs">
-     <button type="button" class="navf" data-v="reservas"><span>Reservas</span><small id="nres"></small></button>
-     <button type="button" class="navf" data-v="orcamento"><span>Orçamento</span><small id="nppl"></small></button>
-     <button type="button" class="navf" data-v="checklist"><span>Checklist</span><small id="navck"></small></button>
+     <button type="button" class="navf" data-v="bookings"><span data-i18n="bookings"></span><small id="nres"></small></button>
+     <button type="button" class="navf" data-v="budget"><span data-i18n="budget"></span><small id="nppl"></small></button>
+     <button type="button" class="navf" data-v="checklist"><span data-i18n="checklist"></span><small id="navck"></small></button>
     </div>
    </div>
-   <div class="prog card"><div style="flex:1"><div style="display:flex;justify-content:space-between"><span>PROGRESSO</span><span id="progn"></span></div><div class="bar"><i id="progb"></i></div></div></div>
+   <div class="prog card"><div style="flex:1"><div style="display:flex;justify-content:space-between"><span data-i18n="progress"></span><span id="progn"></span></div><div class="bar"><i id="progb"></i></div></div></div>
   </aside>
 
-  <section class="centre card" id="centre" aria-label="Roteiro do dia">
+  <section class="centre card" id="centre" data-i18n-aria="dayPlan">
    <div class="head">
     <div><p class="crumb" id="crumb"></p><h1 id="title"></h1><p class="sub" id="subt"></p></div>
     <div class="chips" id="chips"></div>
    </div>
-   <details class="pv" id="pv" open></details>
+   <details class="brief" id="brief" open></details>
    <div class="stage" id="stage">
     <div class="metrics" id="metrics"></div>
     <div id="lmap" hidden></div>
-    <svg id="svg" role="img" aria-label="Mapa com as paragens do dia"></svg>
-    <div class="legend"><span><i style="background:var(--green)"></i>agora</span><span><i style="background:var(--panel2)"></i>a seguir</span><span><i style="background:var(--accent)"></i>carro</span></div>
-    <div class="play"><button type="button" class="btn" id="replay"><svg class="i" aria-hidden="true"><use href="#i-replay"/></svg><span>Repetir</span></button><button type="button" class="btn" id="play"></button></div>
+    <svg id="svg" role="img" data-i18n-aria="mapAria"></svg>
+    <div class="legend"><span><i style="background:var(--green)"></i><span data-i18n="now"></span></span><span><i style="background:var(--panel2)"></i><span data-i18n="upNext"></span></span><span><i style="background:var(--accent)"></i><span data-i18n="carToken"></span></span></div>
+    <div class="play"><button type="button" class="btn" id="replay"><svg class="i" aria-hidden="true"><use href="#i-replay"/></svg><span data-i18n="replay"></span></button><button type="button" class="btn" id="play"></button></div>
    </div>
-   <div class="steps card"><h3><span>NESTE DIA</span><small id="stepn"></small></h3><div class="track" id="track"></div></div>
+   <div class="steps card"><h3><span data-i18n="onThisDay"></span><small id="stepn"></small></h3><div class="track" id="track"></div></div>
   </section>
 
   <aside class="right" id="right">
@@ -117,10 +117,10 @@
     <div class="key" id="key"></div>
     <div class="links" id="slinks"></div>
     <div class="nav">
-     <button type="button" class="btn ghost" id="prev"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg>Voltar</button>
+     <button type="button" class="btn ghost" id="prev"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg><span data-i18n="prev"></span></button>
      <button type="button" class="btn go" id="next"><span id="nextl"></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
     </div>
-    <div class="kbd"><kbd>←</kbd> <kbd>→</kbd> passo · <kbd>R</kbd> repetir · <kbd>Espaço</kbd> pausa</div>
+    <div class="kbd" id="kbd"></div>
    </div>
    <div class="learn card" id="learn"></div>
   </aside>
@@ -128,7 +128,8 @@
   <section class="page card" id="page" hidden></section>
  </main>
 </div>
-<div class="mbar" id="mbar" hidden><button type="button" class="mb" id="mprev" aria-label="Passo anterior"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button><div class="ml"><small id="mstep"></small><b id="mtitle"></b></div><button type="button" class="mb go" id="mnext" aria-label="Passo seguinte"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button></div>
+<div class="mbar" id="mbar" hidden><button type="button" class="mb" id="mprev" data-i18n-aria="prevStep"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button><div class="ml"><small id="mstep"></small><b id="mtitle"></b></div><button type="button" class="mb go" id="mnext" data-i18n-aria="nextStepAria"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button></div>
+<script src="i18n.js"></script>
 <script src="core.js"></script>
 </body>
 </html>

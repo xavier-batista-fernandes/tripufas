@@ -1,4 +1,4 @@
-name: Publicar no GitHub Pages
+name: Deploy to GitHub Pages
 
 on:
   push:
@@ -22,10 +22,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Preparar site
+      - name: Build site
         run: |
           mkdir _site
-          cp -r index.html core.js app.js styles.css assets viagens _site/
+          cp -r index.html i18n.js core.js app.js styles.css assets trips _site/
           for d in */; do
             if [ "$d" != "_site/" ] && [ -f "${d}index.html" ] && [ ! -e "_site/$d" ]; then cp -r "$d" _site/; fi
           done
