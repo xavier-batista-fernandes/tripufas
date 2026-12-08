@@ -30,6 +30,7 @@ jobs:
             if [ "$d" != "_site/" ] && [ -f "${d}index.html" ] && [ ! -e "_site/$d" ]; then cp -r "$d" _site/; fi
           done
           touch _site/.nojekyll
+          sed -i "s/__BUILD__/${GITHUB_SHA::7}/g" _site/index.html
           ls -R _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

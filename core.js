@@ -36,8 +36,10 @@ const dayCount=trip=>Math.round((Date.parse(trip.end)-Date.parse(trip.start))/86
 const status=trip=>today()>trip.end?'past':today()>=trip.start?'now':'soon';
 Object.assign(Tripufas,{range,dayTag,longDate,country,esc,ico});
 
-const loadScript=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.body.appendChild(s)});
-const loadCss=href=>{const l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.appendChild(l)};
+/* local files get ?v=<build> so a new deploy never mixes with cached old files */
+const ver=u=>/^https?:/.test(u)?u:u+'?v='+encodeURIComponent(window.TRIPUFAS_BUILD||'dev');
+const loadScript=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=ver(src);s.onload=ok;s.onerror=ko;document.body.appendChild(s)});
+const loadCss=href=>{const l=document.createElement('link');l.rel='stylesheet';l.href=ver(href);document.head.appendChild(l)};
 const show=id=>{$(id).hidden=false;document.querySelector('.skip').href='#'+id};
 
 /* home: list of trips */

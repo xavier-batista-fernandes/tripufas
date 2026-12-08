@@ -14,7 +14,7 @@
 <script>try{const t=localStorage.getItem("acores-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=__BUILD__">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -134,7 +134,8 @@
  </main>
 </div>
 <div class="mbar" id="mbar" hidden><button type="button" class="mb" id="mprev" data-i18n-aria="prevStep"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button><div class="ml"><small id="mstep"></small><b id="mtitle"></b></div><button type="button" class="mb go" id="mnext" data-i18n-aria="nextStepAria"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button></div>
-<script src="i18n.js"></script>
-<script src="core.js"></script>
+<script>window.TRIPUFAS_BUILD="__BUILD__"; /* replaced with the commit id on deploy, so browsers never mix old and new files */</script>
+<script src="i18n.js?v=__BUILD__"></script>
+<script src="core.js?v=__BUILD__"></script>
 </body>
 </html>
